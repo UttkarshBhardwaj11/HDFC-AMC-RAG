@@ -1,5 +1,5 @@
-# Render blueprint for the FastAPI backend.
-# The React frontend is deployed separately on Vercel.
+# Render blueprint: FastAPI backend + React static frontend.
+# Both services stay on the free plan; no Vercel account needed.
 services:
   - type: web
     name: mutual-fund-faq-api
@@ -17,6 +17,21 @@ services:
       - key: GROQ_API_KEY
         sync: false
       - key: ALLOWED_ORIGINS
-        value: http://localhost:5173
+        value: https://mutual-fund-faq-web.onrender.com
       - key: RATE_LIMIT_PER_MIN
         value: "300"
+
+  - type: static
+    name: mutual-fund-faq-web
+    runtime: static
+    plan: free
+    region: oregon
+    buildCommand: cd web && npm ci && npm run build
+    staticPublishPath: web/dist
+    envVars:
+      - key: VITE_API_URL
+        value: https://mutual-fund-faq-api.onrender.com
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html

@@ -1,7 +1,8 @@
 import { useCallback, useRef, useState } from 'react'
 import type { Message, Meta, Source } from '../types'
+import { apiUrl } from '../config'
 
-const API = '/api/chat'
+const API = apiUrl('/api/chat')
 
 function sessionId(): string {
   const key = 'mf-faq-session'

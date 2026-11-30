@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { apiUrl } from './config'
 import { AnswerCard } from './components/AnswerCard'
 import { Composer } from './components/Composer'
 import { EmptyState } from './components/EmptyState'
@@ -13,7 +14,7 @@ export default function App() {
   const pinned = useRef(true)
 
   useEffect(() => {
-    fetch('/api/examples')
+    fetch(apiUrl('/api/examples'))
       .then((r) => (r.ok ? r.json() : Promise.reject()))
       .then((data: { examples: string[] }) => setExamples(data.examples.slice(0, 3)))
       .catch(() => setExamples([]))
