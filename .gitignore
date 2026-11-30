@@ -32,3 +32,6 @@ Thumbs.db
 clg-*.ps1
 fix-wifi-client.ps1
 oc-proxy-toggle.ps1
+connect-hallway.ps1
+network-mode.ps1
+wifi-tune.ps1
