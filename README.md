@@ -14,6 +14,18 @@ notepad .env   # add GROQ_API_KEY=... (model: qwen/qwen3.8-27b)
 
 Then `cd web; npm.cmd install; npm.cmd run dev` → <http://localhost:5173>.
 
+## Deployed
+
+Both services are deployed from `main` on Render (`render.yaml`):
+
+- UI: <https://mutual-fund-faq-web.onrender.com>
+- API: <https://mutual-fund-faq-api-qhyh.onrender.com> (`/api/health`, `/api/chat`)
+- Source: <https://github.com/UttkarshBhardwaj11/HDFC-AMC-RAG>
+
+`VITE_API_URL` is baked into the UI at build time; the API uses `ALLOWED_ORIGINS`
+for CORS. Free-tier services sleep when idle, so the first request after a pause
+may take a few seconds.
+
 ## Environment variables
 
 | Var | Default | Purpose |
@@ -28,6 +40,7 @@ Then `cd web; npm.cmd install; npm.cmd run dev` → <http://localhost:5173>.
 | `ALLOWED_ORIGINS` | `http://localhost:5173` | CORS allowlist |
 | `RATE_LIMIT_PER_MIN` | `300` | per-client `/api/chat` cap (429 over limit) |
 | `API_URL` | `http://127.0.0.1:8000` | target for `eval/run_eval.py` |
+| `VITE_API_URL` | same-origin | build-time API base for the React app |
 
 `.env` is never committed. The loader needs network once (`--offline` reads snapshots thereafter).
 

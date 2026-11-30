@@ -14,6 +14,8 @@ the exact command used.
 | P6 | Guardrails | 2026-11-29 | PASS | `python -m eval.run_eval --guardrails-only` → 40/40; `pytest tests/test_guardrails.py -q` → 48 passed; 0 PII echo, 0 retriever calls on refusal |
 | P7 | UI | 2026-11-29 | PASS | `npm.cmd run build` → 38 modules, 0 errors; browser demo (chip→streamed answer→advice refusal→PII rejection); exactly 3 chips; Lighthouse a11y **100**, best practices **100**; 360 px simulated: 0 horizontal overflow; Stop aborts cleanly |
 | P8 | Eval & polish | 2026-11-29 | PASS | `python -m eval.run_eval` → 31/31, citation validity 100%, refusal integrity 100%, sentence compliance 100%, p95 TTFT 30 ms / full 31 ms; `--final-gate` → 14/14 × 2; cold-start ingest 32.1 s |
+| Deploy | GitHub + Render | 2026-11-30 | PASS | Pushed to `UttkarshBhardwaj11/HDFC-AMC-RAG` (`main`); API `https://mutual-fund-faq-api-qhyh.onrender.com/api/health` → 200, `llm_configured: true`, 6 docs / 85 chunks; UI `https://mutual-fund-faq-web.onrender.com` → 200 with Render API URL baked into bundle; live SSE smoke test: fact, refusal, prose, insufficient |
+| Fix | Insufficient-source validation | 2026-11-30 | PASS | `pytest -q` → 103 passed; insufficient answers now validate against the allowlisted AMC source instead of the educational-link list (regression test added) |
 
 ## Resolved questions
 
