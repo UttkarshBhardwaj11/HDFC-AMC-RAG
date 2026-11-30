@@ -92,6 +92,13 @@ FIELD_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("lock_in", re.compile(r"\block ?in\b")),
     ("riskometer", re.compile(r"\briskometer\b|\brisk (level|rating)?\b|\bhow risky\b")),
     ("benchmark", re.compile(r"\bbenchmark\b|\bindex\b")),
+    (
+        "fund_manager",
+        re.compile(
+            r"\bfund\s*managers?\b|\bfund\s*mangers\b|\bmanagers?\b|\bmangers\b|"
+            r"\bwho manages\b|\bmanaged by\b"
+        ),
+    ),
     ("aum", re.compile(r"\baum\b|\bfund size\b|\basset size\b")),
     ("category", re.compile(r"\bcategory\b|\btype of fund\b|\bfund type\b")),
     ("plan_option", re.compile(r"\bdirect (plan|or regular)\b|\bplan type\b")),

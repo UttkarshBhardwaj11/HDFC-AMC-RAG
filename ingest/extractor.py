@@ -32,6 +32,7 @@ FACT_FIELDS: tuple[str, ...] = (
     "amc_scheme_count",
     "amc_total_aum",
     "amc_website",
+    "fund_manager",
     "statement_download",
 )
 
@@ -51,6 +52,7 @@ FIELD_SECTIONS: dict[str, str] = {
     "amc_scheme_count": "AMC overview",
     "amc_total_aum": "AMC overview",
     "amc_website": "AMC overview",
+    "fund_manager": "Fund details",
     "statement_download": "Reports",
 }
 
@@ -224,6 +226,12 @@ def _scheme_facts(doc: Document, spec: DocSpec) -> list[Fact]:
                 "₹ Cr",
                 f"Fund size (AUM): ₹{float(value):,.2f} Cr",
             )
+        )
+
+    if p.get("fund_manager"):
+        manager = _clean(p["fund_manager"])
+        facts.append(
+            _make(doc, spec, "fund_manager", manager, "text", f"Fund manager: {manager}")
         )
 
     return facts

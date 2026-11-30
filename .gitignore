@@ -30,3 +30,5 @@ Thumbs.db
 
 # Personal network diagnostics (not part of the app)
 clg-*.ps1
+fix-wifi-client.ps1
+oc-proxy-toggle.ps1

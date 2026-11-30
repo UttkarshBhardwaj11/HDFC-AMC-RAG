@@ -52,6 +52,7 @@ def test_all_required_fields_present_for_every_scheme() -> None:
         "category",
         "plan_option",
         "aum",
+        "fund_manager",
     }
     for spec in settings.scheme_docs:
         facts = _facts_for(spec.id)

@@ -43,6 +43,8 @@ def compose_fact_sentence(fact: Fact) -> str:
         return f"The riskometer rating for {scheme} is {value.rstrip('.')}."
     if field == "benchmark":
         return f"The benchmark for {scheme} is {value}."
+    if field == "fund_manager":
+        return f"The fund manager of {scheme} is {value}."
     if field == "category":
         return f"{scheme} belongs to the {value} category."
     if field == "plan_option":

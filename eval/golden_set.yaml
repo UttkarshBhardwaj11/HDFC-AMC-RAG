@@ -78,6 +78,20 @@
   expect_field: riskometer
   expect_value_contains: "Very High"
 
+- id: large_manager
+  q: "fund mangers name of hdfc large cap"
+  kind: fact
+  expect_doc: hdfc_large_cap
+  expect_field: fund_manager
+  expect_value_contains: "Prashant Jain"
+
+- id: elss_manager
+  q: "Who manages HDFC ELSS Tax Saver Fund?"
+  kind: fact
+  expect_doc: hdfc_elss
+  expect_field: fund_manager
+  expect_value_contains: "Vinay Kulkarni"
+
 - id: flexi_ter
   q: "HDFC Flexi Cap expense ratio?"
   kind: fact

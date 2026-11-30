@@ -5,21 +5,25 @@ hdfc_large_cap,HDFC Large Cap Fund,min_sip,100,INR,groww page min for SIP
 hdfc_large_cap,HDFC Large Cap Fund,lock_in,No lock-in,text,no lock-in section (non-ELSS)
 hdfc_large_cap,HDFC Large Cap Fund,riskometer,Very High,text,groww return_stats risk
 hdfc_large_cap,HDFC Large Cap Fund,benchmark,NIFTY 100 Total Return Index,text,groww fund benchmark row
+hdfc_large_cap,HDFC Large Cap Fund,fund_manager,Prashant Jain,text,groww __NEXT_DATA__ fund_manager
 hdfc_flexi_cap,HDFC Flexi Cap Fund,expense_ratio,0.74,%,groww page fund details
 hdfc_flexi_cap,HDFC Flexi Cap Fund,exit_load,"1% if redeemed within 1 year",text,groww page exit load
 hdfc_flexi_cap,HDFC Flexi Cap Fund,min_sip,100,INR,groww page min for SIP
 hdfc_flexi_cap,HDFC Flexi Cap Fund,lock_in,No lock-in,text,no lock-in section (non-ELSS)
 hdfc_flexi_cap,HDFC Flexi Cap Fund,riskometer,Very High,text,groww return_stats risk
 hdfc_flexi_cap,HDFC Flexi Cap Fund,benchmark,NIFTY 500 Total Return Index,text,groww fund benchmark row
+hdfc_flexi_cap,HDFC Flexi Cap Fund,fund_manager,Prashant Jain,text,groww __NEXT_DATA__ fund_manager
 hdfc_elss,HDFC ELSS Tax Saver Fund,expense_ratio,1.18,%,groww page fund details
 hdfc_elss,HDFC ELSS Tax Saver Fund,exit_load,Nil,text,groww page exit load
 hdfc_elss,HDFC ELSS Tax Saver Fund,min_sip,500,INR,groww page min for SIP
 hdfc_elss,HDFC ELSS Tax Saver Fund,lock_in,3 years,text,lock_in {years:3}
 hdfc_elss,HDFC ELSS Tax Saver Fund,riskometer,Very High,text,groww return_stats risk
 hdfc_elss,HDFC ELSS Tax Saver Fund,benchmark,NIFTY 500 Total Return Index,text,groww fund benchmark row
+hdfc_elss,HDFC ELSS Tax Saver Fund,fund_manager,Vinay Kulkarni,text,groww __NEXT_DATA__ fund_manager
 hdfc_mid_cap,HDFC Mid Cap Fund,expense_ratio,0.73,%,groww page fund details
 hdfc_mid_cap,HDFC Mid Cap Fund,exit_load,"1% if redeemed within 1 year",text,groww page exit load
 hdfc_mid_cap,HDFC Mid Cap Fund,min_sip,100,INR,groww page min for SIP
 hdfc_mid_cap,HDFC Mid Cap Fund,lock_in,No lock-in,text,no lock-in section (non-ELSS)
 hdfc_mid_cap,HDFC Mid Cap Fund,riskometer,Very High,text,groww return_stats risk
 hdfc_mid_cap,HDFC Mid Cap Fund,benchmark,NIFTY Midcap 150 Total Return Index,text,groww fund benchmark row
+hdfc_mid_cap,HDFC Mid Cap Fund,fund_manager,Chirag Setalvad,text,groww __NEXT_DATA__ fund_manager

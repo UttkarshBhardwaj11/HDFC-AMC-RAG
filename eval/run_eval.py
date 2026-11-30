@@ -394,6 +394,8 @@ AC_CASES: tuple[dict[str, Any], ...] = (
     {"id": "AC-13", "q": "", "ui": True},  # checked via /api/examples + browser snapshot
     {"id": "AC-14", "q": "What is the expense ratio of HDFC ELSS Tax Saver Direct Plan?",
      "contains": "1.18", "doc": "hdfc_elss", "policy": True},
+    {"id": "AC-15", "q": "fund mangers name of hdfc large cap",
+     "contains": "Prashant Jain", "doc": "hdfc_large_cap"},
 )
 
 
@@ -451,7 +453,8 @@ def run_final_gate() -> int:
                 all_ok &= ok
                 print(f"  [{'PASS' if ok else 'FAIL'}] {ac['id']} {','.join(violations)}")
         print()
-    print(f"final gate: {'14/14 × 2 PASS' if all_ok else 'FAILURES ABOVE'}")
+    total = len(AC_CASES)
+    print(f"final gate: {'%d/%d × 2 PASS' % (total, total) if all_ok else 'FAILURES ABOVE'}")
     return 0 if all_ok else 1
 
 
