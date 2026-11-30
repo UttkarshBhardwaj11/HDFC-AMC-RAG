@@ -14,7 +14,7 @@ from typing import Any
 from generation.citations import validate_source
 from generation.prompts import build_messages
 from generation.verifier import verify
-from ingest.config import Settings
+from ingest.config import Settings, is_educational
 from ingest.models import Fact
 from retrieval.query_understanding import Intent, Query
 from retrieval.retriever import Evidence
@@ -173,7 +173,10 @@ def iter_answer(
     }
 
     if ev.source_url:
-        educational = ev.kind in {"refusal", "insufficient"}
+        # Validate by what the URL actually is, not by the answer kind:
+        # insufficient answers cite an allowlisted corpus page (the AMC
+        # overview), which is not one of the educational-link-only refusals.
+        educational = is_educational(ev.source_url, settings)
         validated = validate_source(ev.source_url, settings, educational=educational)
         yield "source", {
             "name": ev.source_name,

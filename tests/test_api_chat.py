@@ -119,3 +119,29 @@ def test_health_examples_and_corpus() -> None:
     assert client.get("/api/health").json()["status"] == "ok"
     assert len(client.get("/api/examples").json()["examples"]) == 3
     assert len(client.get("/api/corpus").json()["documents"]) == 6
+
+
+def test_insufficient_answer_accepts_allowlisted_corpus_source() -> None:
+    """Regression: insufficient answers cite the AMC page, not a refusal link."""
+    from generation.answerer import iter_answer
+    from ingest.config import load_settings
+    from retrieval.retriever import Evidence, retrieve_for_text
+
+    settings = load_settings()
+    amc = settings.doc("amc_hdfc")
+    q, _, _ = retrieve_for_text("What is the fund manager's home address?")
+    ev = Evidence(
+        kind="insufficient",
+        fact=None,
+        chunks=(),
+        source_url=amc.url,
+        source_name=amc.name,
+        snapshot_date=settings.snapshot,
+        confidence=0.0,
+        top_doc_ids=(),
+        reason="no_vector_hits",
+    )
+    frames = list(iter_answer(q, ev, settings))
+    source = next(data for event, data in frames if event == "source")
+    assert source["url"] == amc.url
+    assert source["snapshot_date"] == settings.snapshot.isoformat()
