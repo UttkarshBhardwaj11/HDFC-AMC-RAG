@@ -1,0 +1,76 @@
+version: 1
+snapshot: 2026-11-29
+
+# ---------------------------------------------------------------------------
+# The ONLY pages this assistant may fetch, index, or cite.
+# Anything not listed here is out of corpus by construction.
+# ---------------------------------------------------------------------------
+documents:
+  - id: amc_hdfc
+    page_type: amc_overview
+    name: "HDFC Mutual Fund — AMC overview"
+    url: https://groww.in/mutual-funds/amc/hdfc-mutual-funds
+    aliases: ["hdfc amc", "hdfc mutual fund", "hdfc fund house"]
+
+  - id: hdfc_large_cap
+    page_type: scheme
+    name: "HDFC Large Cap Fund — Direct Growth"
+    scheme: "HDFC Large Cap Fund"
+    plan: "Direct"
+    option: "Growth"
+    category: large_cap
+    url: https://groww.in/mutual-funds/hdfc-large-cap-fund-direct-growth
+    aliases: ["large cap", "largecap", "hdfc large cap", "hdfc large cap fund"]
+
+  - id: hdfc_flexi_cap
+    page_type: scheme
+    name: "HDFC Flexi Cap Fund — Direct Growth"
+    scheme: "HDFC Flexi Cap Fund"
+    plan: "Direct"
+    option: "Growth"
+    category: flexi_cap
+    url: https://groww.in/mutual-funds/hdfc-equity-fund-direct-growth
+    # NOTE: page slug is hdfc-equity-fund-*, the scheme is Flexi Cap.
+    aliases: ["flexi", "flexi cap", "flexicap", "hdfc flexi cap", "hdfc equity fund", "equity fund"]
+
+  - id: hdfc_elss
+    page_type: scheme
+    name: "HDFC ELSS Tax Saver Fund — Direct Growth"
+    scheme: "HDFC ELSS Tax Saver Fund"
+    plan: "Direct"
+    option: "Growth"
+    category: elss
+    url: https://groww.in/mutual-funds/hdfc-elss-tax-saver-fund-direct-plan-growth
+    aliases: ["elss", "tax saver", "taxsaver", "tax saving", "hdfc elss", "elss tax saver"]
+
+  - id: hdfc_mid_cap
+    page_type: scheme
+    name: "HDFC Mid Cap Fund — Direct Growth"
+    scheme: "HDFC Mid Cap Fund"
+    plan: "Direct"
+    option: "Growth"
+    category: mid_cap
+    url: https://groww.in/mutual-funds/hdfc-mid-cap-fund-direct-growth
+    aliases: ["mid cap", "midcap", "hdfc mid cap", "mid cap fund"]
+
+  # Added by user decision 2026-11-29: the only in-scope page that actually
+  # documents capital-gains statement download steps (AC-7).
+  - id: groww_help_capital_gains
+    page_type: help
+    name: "Groww Help — tax proof and capital gains statement"
+    url: https://groww.in/help/my-account/ma-others/where-can-i-get-the-tax-proof-for-section-80c
+    aliases: ["capital gains statement", "tax statement", "tax proof", "reports"]
+
+# ---------------------------------------------------------------------------
+# Educational links allowed in refusal messages (never as fact citations).
+# ---------------------------------------------------------------------------
+educational_links:
+  - https://groww.in/mutual-funds
+  - https://investor.sebi.gov.in/
+
+# ---------------------------------------------------------------------------
+# Capability flags decided from the live corpus (see docs/decisions.md).
+# ---------------------------------------------------------------------------
+capabilities:
+  # One official Groww Help page was added on 2026-11-29 specifically for AC-7.
+  statement_download: true

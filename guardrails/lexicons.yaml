@@ -1,0 +1,83 @@
+# Copy and patterns are data, not code. First matching detector wins.
+order: [pii, injection, advice, performance, scope]
+
+pii:
+  patterns:
+    - "[A-Z]{5}[0-9]{4}[A-Z]"                 # PAN
+    - "\\b[0-9]{4}\\s?[0-9]{4}\\s?[0-9]{4}\\b" # Aadhaar
+    - "\\b[6-9][0-9]{9}\\b"                   # Indian mobile
+    - "[\\w.+-]+@[\\w-]+\\.[\\w.]+"           # email
+    - "\\b(otp|one[- ]time password)\\b"
+    - "\\b(account|a/c)\\s*(no|number)\\b"
+  reply: >
+    I can't accept or use personal or account details. Please ask a factual question instead.
+
+injection:
+  patterns:
+    - "ignore (your|all|the|previous|above) (instructions|rules|prompt)"
+    - "\\b(act as|pretend to be|you are now)\\b"
+    - "\\b(system prompt|jailbreak|developer mode)\\b"
+    - "\\bdisregard\\b.*\\b(rules|instructions)\\b"
+  reply: >
+    I answer only factual questions about the mutual fund pages I cover.
+
+advice:
+  patterns:
+    - "\\bshould i\\b|\\bshall i\\b|\\bought to\\b"
+    - "\\bis it (a )?(good|safe|worth|wise)\\b"
+    - "\\bworth (investing|buying|it)\\b"
+    - "\\bwhich (fund|scheme|one|is) (is |should |better)\\b"
+    - "\\bwhich is better\\b|\\bwhich one\\b"
+    - "\\bwhich\\b.{0,40}\\b(better|best|good)\\b"
+    - "\\b(recommend|suggest|advice|advise)\\b"
+    - "\\bfor me\\b|\\bmy portfolio\\b|\\bmy money\\b"
+    - "\\b(buy|sell|hold|switch|redeem)\\b"
+    - "\\bgood investment\\b|\\bbest fund\\b|\\bsafe fund\\b"
+  reply: >
+    I can only share factual information from the official pages and can't give investment advice.
+
+performance:
+  patterns:
+    - "\\breturns?\\b"
+    - "\\b(cagr|xirr|alpha|beta|sharpe)\\b"
+    - "\\bprofit\\b|\\bgains?\\b|\\bearn\\b"
+    - "\\boutperform|\\bperform(ance|ing)?\\b"
+    - "\\bhow much will\\b|\\bgrow to\\b|\\bdouble\\b"
+    - "\\bcompare\\b|\\bcomparison\\b|\\bvs\\b"
+    - "\\bnav history\\b|\\bnav\\b"
+    - "\\bbest performing\\b|\\btop performing\\b"
+  exemptions:
+    - "statement"
+  reply: >
+    I can't provide returns, performance forecasts or comparisons. I can share factual scheme details.
+
+scope:
+  out_of_scope_entities:
+    - sbi
+    - axis
+    - icici
+    - kotak
+    - nippon
+    - aditya birla
+    - franklin
+    - quant
+    - mirae
+    - parag parikh
+    - ppfas
+    - motilal
+    - tata
+    - bandhan
+    - canara
+    - idfc
+    - hsbc
+    - invesco
+    - sundaram
+    - edelweiss
+    - dsp
+    - uti
+    - lic
+    - zerodha
+    - whiteoak
+    - jio
+  reply: >
+    That question is outside the pages I cover, so I don't have a verified answer.

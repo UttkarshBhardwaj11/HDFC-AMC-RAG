@@ -1,0 +1,22 @@
+# Render blueprint for the FastAPI backend.
+# The React frontend is deployed separately on Vercel.
+services:
+  - type: web
+    name: mutual-fund-faq-api
+    runtime: python
+    plan: free
+    region: oregon
+    healthCheckPath: /api/health
+    buildCommand: |
+      pip install -r requirements.txt
+      python -m ingest.pipeline --stage all --offline
+    startCommand: uvicorn api.main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.10
+      - key: GROQ_API_KEY
+        sync: false
+      - key: ALLOWED_ORIGINS
+        value: http://localhost:5173
+      - key: RATE_LIMIT_PER_MIN
+        value: "300"

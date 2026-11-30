@@ -1,0 +1,17 @@
+# Runtime
+fastapi==0.165.0
+uvicorn==0.55.0
+pydantic==2.14.4
+python-dotenv==1.2.4
+PyYAML==6.0.4
+beautifulsoup4==4.15.0
+httpx==0.29.0
+requests==2.34.2
+groq==1.7.0
+chromadb==1.5.9
+sentence-transformers==6.3.0
+torch==2.15.0
+numpy==2.5.5
+
+# Test
+pytest==9.2.0

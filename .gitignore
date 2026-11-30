@@ -1,0 +1,32 @@
+# Secrets — never commit
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+
+# Derived artifacts — rebuilt by `python -m ingest.pipeline --stage all --offline`
+data/normalized/
+data/chunks/
+data/chroma/
+data/facts.json
+data/index_manifest.json
+
+# Node / build output
+web/node_modules/
+web/dist/
+web/*.tsbuildinfo
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Personal network diagnostics (not part of the app)
+clg-*.ps1

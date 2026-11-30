@@ -1,0 +1,65 @@
+# Mutual Fund FAQ
+
+Facts-only assistant for four HDFC Direct Growth schemes, served from **six allowlisted Groww pages**. Every factual answer is ≤3 sentences with exactly one source link and a freshness line. No advice, no performance claims, no PII.
+
+## Quickstart (5 lines)
+
+```powershell
+winget install Python.Python.3.12; python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+notepad .env   # add GROQ_API_KEY=... (model: qwen/qwen3.8-27b)
+.\.venv\Scripts\python.exe -m ingest.pipeline --stage all --offline
+.\.venv\Scripts\python.exe -m uvicorn api.main:app --host 127.0.0.1 --port 8000
+```
+
+Then `cd web; npm.cmd install; npm.cmd run dev` → <http://localhost:5173>.
+
+## Environment variables
+
+| Var | Default | Purpose |
+|---|---|---|
+| `GROQ_API_KEY` | — | Required only for prose answers; fact answers are templated |
+| `GROQ_MODEL` | `qwen/qwen3.8-27b` | pinned generation model |
+| `EMBEDDING_MODEL` | `sentence-transformers/all-MiniLM-L6-v2` | 384-dim embeddings |
+| `CHROMA_DIR` | `data/chroma` | persisted vector index |
+| `COLLECTION` | `mf_faq` | Chroma collection name |
+| `TOP_K` / `MMR_LAMBDA` / `MIN_CONFIDENCE` | `6` / `0.7` / `0.35` | retrieval tuning |
+| `MAX_ANSWER_SENTENCES` | `3` | hard cap on answer length |
+| `ALLOWED_ORIGINS` | `http://localhost:5173` | CORS allowlist |
+| `RATE_LIMIT_PER_MIN` | `300` | per-client `/api/chat` cap (429 over limit) |
+| `API_URL` | `http://127.0.0.1:8000` | target for `eval/run_eval.py` |
+
+`.env` is never committed. The loader needs network once (`--offline` reads snapshots thereafter).
+
+## Phase map
+
+| Phase | What it proves | How to run |
+|---|---|---|
+| P0 | Allowlist & config | `pytest tests/test_config.py -q` |
+| P1 | Loading & extraction | `python -m ingest.pipeline --stage load --offline --verify` |
+| P2 | Chunking | `python -m ingest.chunker --stats` |
+| P3 | Embedding (ChromaDB) | `python -m ingest.embedder --rebuild` |
+| P4 | Retrieval (hybrid BM25 + vector + MMR) | `python -m eval.run_eval --retrieval-only` |
+| P5 | Generation & SSE API | `pytest tests/test_api_chat.py -q` |
+| P6 | Guardrails | `python -m eval.run_eval --guardrails-only` |
+| P7 | Chat UI | `cd web; npm.cmd run build` |
+| P8 | End-to-end evaluation | `python -m eval.run_eval`, then `--final-gate` |
+
+Each RAG stage is separately runnable via `python -m ingest.pipeline --stage {load,chunk,embed,all}`.
+
+## API
+
+`POST /api/chat` → SSE frames `token* → meta → source → done`; `GET /api/health`, `/api/examples`, `/api/corpus`.
+Refusals emit `meta.kind = "refusal"` before any retrieval and carry one educational link.
+
+## Known limits
+
+- Corpus is a 6-page snapshot; no crawling, no live market data, no cross-AMC answers.
+- Prose answers need a Groq key; without one, an extractive fallback is used.
+- The rate limiter is in-process and per-Python-process (not distributed).
+- Fact wording is templated by design — variety is sacrificed for zero hallucination.
+- `statement_download` steps come from one official Groww Help page added by user decision (see `docs/decisions.md`).
+
+## Gates & evidence
+
+See `docs/gates.md` for phase results, `docs/decisions.md` for design choices, `eval/report.md` for per-question metrics.
