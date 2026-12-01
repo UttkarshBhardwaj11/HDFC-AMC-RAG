@@ -1,5 +1,5 @@
 export type Meta = {
-  kind: 'fact' | 'prose' | 'insufficient' | 'refusal' | 'clarify'
+  kind: 'fact' | 'aggregate' | 'prose' | 'insufficient' | 'refusal' | 'clarify'
   intent: string
   scheme_id: string | null
   field: string | null
