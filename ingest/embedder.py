@@ -45,18 +45,37 @@ def load_chunks(chunks_dir: Path = CHUNKS_DIR) -> list[Chunk]:
     return chunks
 
 
+_CLIENTS: dict[str, object] = {}
+_COLLECTIONS: dict[tuple[str, str], object] = {}
+
+
 def get_client(settings: Settings):
     import chromadb
 
-    settings.chroma_dir.mkdir(parents=True, exist_ok=True)
-    return chromadb.PersistentClient(path=str(settings.chroma_dir))
+    key = str(settings.chroma_dir)
+    client = _CLIENTS.get(key)
+    if client is None:
+        settings.chroma_dir.mkdir(parents=True, exist_ok=True)
+        client = chromadb.PersistentClient(path=key)
+        _CLIENTS[key] = client
+    return client
 
 
 def get_collection(settings: Settings):
-    return get_client(settings).get_or_create_collection(
-        name=settings.collection,
-        metadata={"hnsw:space": "cosine"},
-    )
+    key = (str(settings.chroma_dir), settings.collection)
+    collection = _COLLECTIONS.get(key)
+    if collection is None:
+        collection = get_client(settings).get_or_create_collection(
+            name=settings.collection,
+            metadata={"hnsw:space": "cosine"},
+        )
+        _COLLECTIONS[key] = collection
+    return collection
+
+
+def warm_query_model(settings: Settings) -> None:
+    """Load Chroma's query embedding model before the first real request."""
+    get_collection(settings).query(query_texts=["warmup"], n_results=1)
 
 
 def build_index(settings: Settings, *, rebuild: bool = False) -> dict:

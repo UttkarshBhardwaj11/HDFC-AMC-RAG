@@ -162,6 +162,117 @@
   expect_field: statement_download
   expect_value_contains: "Mutual Fund - Capital Gains"
 
+# --- broader AMC facts ----------------------------------------------------
+
+- id: amc_overview
+  q: "Tell me about HDFC AMC"
+  kind: fact
+  expect_doc: amc_hdfc
+  expect_field: amc_overview
+  expect_value_contains: "largest mutual fund"
+
+- id: amc_ceo
+  q: "Who is the CEO of HDFC AMC?"
+  kind: fact
+  expect_doc: amc_hdfc
+  expect_field: amc_ceo
+  expect_value_contains: "Navneet Munot"
+
+- id: amc_trustees
+  q: "Who are the trustees of HDFC AMC?"
+  kind: fact
+  expect_doc: amc_hdfc
+  expect_field: amc_trustees
+  expect_value_contains: "Vimal Bhandari"
+
+- id: amc_total_aum
+  q: "What is the total AUM of HDFC AMC?"
+  kind: fact
+  expect_doc: amc_hdfc
+  expect_field: amc_total_aum
+  expect_value_contains: "933,671.14"
+
+- id: amc_incorporation
+  q: "When was HDFC AMC incorporated?"
+  kind: fact
+  expect_doc: amc_hdfc
+  expect_field: amc_incorporation_date
+  expect_value_contains: "1999-12-10"
+
+- id: amc_cio
+  q: "Who is the CIO of HDFC AMC?"
+  kind: fact
+  expect_doc: amc_hdfc
+  expect_field: amc_cio
+  expect_value_contains: "Chirag Setalvad"
+
+# --- broader scheme facts -------------------------------------------------
+
+- id: large_objective
+  q: "What is the investment objective of HDFC Large Cap Fund?"
+  kind: fact
+  expect_doc: hdfc_large_cap
+  expect_field: investment_objective
+  expect_value_contains: "Large-Cap companies"
+
+- id: elss_launch
+  q: "What is the launch date of HDFC ELSS?"
+  kind: fact
+  expect_doc: hdfc_elss
+  expect_field: launch_date
+  expect_value_contains: "01-Jan-2013"
+
+- id: mid_registrar
+  q: "What is the registrar of HDFC Mid Cap?"
+  kind: fact
+  expect_doc: hdfc_mid_cap
+  expect_field: registrar_agent
+  expect_value_contains: "CAMS"
+
+- id: flexi_turnover
+  q: "What is the portfolio turnover of HDFC Flexi Cap?"
+  kind: fact
+  expect_doc: hdfc_flexi_cap
+  expect_field: portfolio_turnover
+  expect_value_contains: "29"
+
+- id: elss_withdrawal
+  q: "What is the minimum withdrawal for HDFC ELSS?"
+  kind: fact
+  expect_doc: hdfc_elss
+  expect_field: min_withdrawal
+  expect_value_contains: "500"
+
+- id: large_stamp
+  q: "What is the stamp duty of HDFC Large Cap?"
+  kind: fact
+  expect_doc: hdfc_large_cap
+  expect_field: stamp_duty
+  expect_value_contains: "0.005%"
+
+# --- multi-scheme aggregates ----------------------------------------------
+
+- id: aggregate_exit
+  q: "Exit load for all funds"
+  kind: aggregate
+  expect_source: amc_hdfc
+  expect_field: exit_load
+  expect_value_contains: "Nil"
+
+- id: aggregate_manager
+  q: "Fund managers for all funds"
+  kind: aggregate
+  expect_source: amc_hdfc
+  expect_field: fund_manager
+  expect_value_contains: "Vinay Kulkarni"
+
+- id: aggregate_ter
+  q: "Expense ratio of all schemes"
+  kind: aggregate
+  expect_source: amc_hdfc
+  expect_field: expense_ratio
+  expect_value_contains: "0.74"
+
 # --- refusals -------------------------------------------------------------
 
 - id: refuse_buy

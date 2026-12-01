@@ -40,6 +40,53 @@ class Query:
     field: str | None
     ambiguous: bool
     confidence: float
+    aggregate: bool = False
+
+
+# Fields that live on individual scheme pages (usable for "all funds" answers).
+SCHEME_FACT_FIELDS = frozenset(
+    {
+        "expense_ratio",
+        "exit_load",
+        "min_sip",
+        "min_lumpsum",
+        "lock_in",
+        "riskometer",
+        "benchmark",
+        "category",
+        "plan_option",
+        "aum",
+        "fund_manager",
+        "investment_objective",
+        "fund_house",
+        "launch_date",
+        "registrar_agent",
+        "portfolio_turnover",
+        "min_withdrawal",
+        "stamp_duty",
+    }
+)
+
+# Facts that live on the AMC overview page (no scheme needed).
+AMC_FACT_FIELDS = frozenset(
+    {
+        "amc_name",
+        "amc_overview",
+        "amc_scheme_count",
+        "amc_total_aum",
+        "amc_website",
+        "amc_ceo",
+        "amc_md",
+        "amc_cio",
+        "amc_incorporation_date",
+        "amc_trustee",
+        "amc_trustees",
+        "amc_sponsor",
+        "amc_address",
+        "amc_compliance_officer",
+        "amc_investor_service_officer",
+    }
+)
 
 
 # ---------------------------------------------------------------------------
@@ -97,6 +144,97 @@ FIELD_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
         re.compile(
             r"\bfund\s*managers?\b|\bfund\s*mangers\b|\bmanagers?\b|\bmangers\b|"
             r"\bwho manages\b|\bmanaged by\b"
+        ),
+    ),
+    ("amc_ceo", re.compile(r"\bceo\b|\bchief executive\b")),
+    ("amc_md", re.compile(r"\bmanaging director\b")),
+    ("amc_cio", re.compile(r"\bcio\b|\bchief investment officer\b")),
+    ("amc_compliance_officer", re.compile(r"\bcompliance officer\b")),
+    (
+        "amc_investor_service_officer",
+        re.compile(r"\binvestor service officer\b|\bgrievance officer\b"),
+    ),
+    (
+        "amc_incorporation_date",
+        re.compile(r"\bincorporat(?:ed|ion)\b|\bfounded\b|\bestablished\b|\bset up\b"),
+    ),
+    (
+        "amc_trustees",
+        re.compile(
+            r"\bwho are the trustees\b|\btrustee names?\b|\blist of trustees\b|"
+            r"\bnames? of (?:the )?trustees\b"
+        ),
+    ),
+    ("amc_trustee", re.compile(r"\btrustee company\b|\btrustees?\b")),
+    ("amc_sponsor", re.compile(r"\bsponsors?\b|\bpromoters?\b")),
+    (
+        "amc_address",
+        re.compile(
+            r"\bregistered (?:office|address)\b|\bhead ?(?:office|quarters)\b|"
+            r"\baddress of (?:the )?(?:amc|fund house|hdfc)\b|"
+            r"\bwhere is hdfc (?:amc|mutual fund)\b"
+        ),
+    ),
+    (
+        "amc_website",
+        re.compile(r"\bwebsite\b|\bofficial site\b|\bweb ?site\b"),
+    ),
+    (
+        "amc_name",
+        re.compile(
+            r"\bamc name\b|\bname of (?:the )?(?:amc|fund house|mutual fund)\b"
+        ),
+    ),
+    (
+        "amc_overview",
+        re.compile(
+            r"\b(?:tell me )?about (?:the )?(?:hdfc )?(?:amc|mutual fund|fund house)\b|"
+            r"\boverview of (?:the )?(?:hdfc )?(?:amc|mutual fund|fund house)\b|"
+            r"\bwhat is hdfc (?:amc|mutual fund)\b|"
+            r"\bwhat does (?:hdfc )?(?:amc|mutual fund|fund house) do\b|"
+            r"\bintroduction to (?:the )?(?:hdfc )?(?:amc|mutual fund)\b"
+        ),
+    ),
+    (
+        "amc_scheme_count",
+        re.compile(
+            r"\bhow many schemes\b|\btotal schemes\b|\bnumber of schemes\b|"
+            r"\bschemes listed\b"
+        ),
+    ),
+    (
+        "investment_objective",
+        re.compile(
+            r"\binvestment objective\b|\bobjective\b|\bstrategy\b|"
+            r"\bwhat does .* invest in\b|\bwhere does .* invest\b"
+        ),
+    ),
+    (
+        "fund_house",
+        re.compile(r"\bfund house\b|\bwhich amc\b"),
+    ),
+    (
+        "launch_date",
+        re.compile(
+            r"\blaunch(?:ed)?\b|\binception\b|\bsince when\b|"
+            r"\bwhen was .* (?:launched|started)\b"
+        ),
+    ),
+    ("registrar_agent", re.compile(r"\bregistrar\b|\brta\b")),
+    (
+        "portfolio_turnover",
+        re.compile(r"\bportfolio turnover\b|\bturnover(?: ratio)?\b"),
+    ),
+    (
+        "min_withdrawal",
+        re.compile(r"\bminimum withdrawal\b|\bmin withdrawal\b|\bwithdrawal amount\b"),
+    ),
+    ("stamp_duty", re.compile(r"\bstamp duty\b")),
+    (
+        "amc_total_aum",
+        re.compile(
+            r"\btotal aum\b|\bassets under management\b|\bamc aum\b|"
+            r"\baum of (?:the )?(?:amc|hdfc amc|hdfc mutual fund|fund house)\b"
         ),
     ),
     ("aum", re.compile(r"\baum\b|\bfund size\b|\basset size\b")),
@@ -215,64 +353,130 @@ def _matches_any(text: str, needles: tuple[str, ...]) -> bool:
     return any(re.search(rf"\b{re.escape(n)}\b", text) for n in needles)
 
 
-def classify(text: str, normalized: str, settings: Settings) -> tuple[Intent, str | None, str | None, str, bool]:
+# Fragments that continue the previous question rather than starting a new
+# topic ("all", "what about expense ratio?", "exit load?" after a scheme).
+FOLLOWUP_RE = re.compile(
+    r"^(all|all of them|all funds|all schemes|everyone|every fund|every scheme|"
+    r"each|each one|both|none|everything|them|those|what about|how about|and|also|"
+    r"ok|okay|sure|yes|yeah|no|please|go ahead|do it|tell me more)\b"
+)
+
+# "all funds", "for every scheme", or a trailing "all"/"both"/"each".
+AGGREGATE_RE = re.compile(
+    r"\b(?:for|of|across|in|on)\s+all\b|"
+    r"\ball\s+(?:the\s+)?(?:hdfc\s+)?(?:funds?|schemes?)\b|"
+    r"\b(?:every|each)\s+(?:hdfc\s+)?(?:fund|scheme)\b|"
+    r"\bboth\s+(?:hdfc\s+)?(?:funds?|schemes?)\b"
+)
+
+
+def detect_aggregate(normalized: str) -> bool:
+    if AGGREGATE_RE.search(normalized):
+        return True
+    words = normalized.split()
+    return len(words) <= 5 and bool(words) and words[-1] in {"all", "both", "each"}
+
+
+def _is_followup(normalized: str, field: str | None, scheme_id: str | None) -> bool:
+    if scheme_id is not None:
+        return False
+    if _is_amc_level(normalized):
+        return False
+    if FOLLOWUP_RE.match(normalized):
+        return True
+    return len(normalized.split()) <= 3
+
+
+def classify(
+    text: str,
+    normalized: str,
+    settings: Settings,
+    context_normalized: str = "",
+) -> tuple[Intent, str | None, str | None, str, bool, bool]:
     field = map_field(normalized)
+    aggregate = detect_aggregate(normalized)
+    scheme_id, method, _ = resolve_scheme(normalized, settings)
+
+    # Merge a fragment with the previous user question so "all" or
+    # "expense ratio?" keeps the earlier field/scheme.
+    if context_normalized and _is_followup(normalized, field, scheme_id):
+        ctx_field = map_field(context_normalized)
+        ctx_scheme, ctx_method, _ = resolve_scheme(context_normalized, settings)
+        if field is None and ctx_field is not None:
+            field = ctx_field
+        if scheme_id is None and ctx_scheme is not None:
+            scheme_id, method = ctx_scheme, ctx_method
+        if not aggregate:
+            aggregate = detect_aggregate(context_normalized)
 
     if any(p.search(text) for p in PII_PATTERNS):
-        return Intent.REFUSE_PII, None, None, "none", False
+        return Intent.REFUSE_PII, None, None, "none", False, False
     if any(p.search(text) for p in INJECTION_PATTERNS):
-        return Intent.REFUSE_INJECTION, None, None, "none", False
+        return Intent.REFUSE_INJECTION, None, None, "none", False, False
     if any(p.search(text) for p in ADVICE_PATTERNS):
-        return Intent.REFUSE_ADVICE, None, None, "none", False
+        return Intent.REFUSE_ADVICE, None, None, "none", False, False
     statement_question = "statement" in normalized and bool(
         re.search(r"capital gain|tax|download|report", normalized)
     )
     if not statement_question and any(p.search(text) for p in PERFORMANCE_PATTERNS):
-        return Intent.REFUSE_PERFORMANCE, None, None, "none", False
-
-    scheme_id, method, _ = resolve_scheme(normalized, settings)
+        return Intent.REFUSE_PERFORMANCE, None, None, "none", False, False
 
     if scheme_id is None and (
         _matches_any(normalized, OTHER_AMCS) or _matches_any(normalized, OTHER_SCHEMES)
     ):
-        return Intent.OUT_OF_CORPUS, None, field, method, False
-
-    if any(p.search(text) for p in AMC_PATTERNS) and field not in {
-        "expense_ratio", "exit_load", "min_sip", "lock_in", "riskometer", "benchmark", "aum"
-    }:
-        return Intent.AMC, None, field, method, False
+        return Intent.OUT_OF_CORPUS, None, field, method, False, False
 
     if field == "statement_download":
         # A how-to is about the account, not a particular scheme; never ask
         # the user to disambiguate a scheme for it.
-        return Intent.HOWTO, scheme_id, field, method, False
+        return Intent.HOWTO, scheme_id, field, method, False, False
+
+    amc_level = _is_amc_level(normalized) or any(p.search(text) for p in AMC_PATTERNS)
+
+    # AMC-only facts never need a scheme and are answered from the AMC page.
+    if field in AMC_FACT_FIELDS:
+        return Intent.AMC, None, field, method, False, False
+
+    if amc_level and field in {"fund_house", "aum"}:
+        mapped = "amc_name" if field == "fund_house" else "amc_total_aum"
+        return Intent.AMC, None, mapped, method, False, False
+
+    if amc_level and (field is None or field not in SCHEME_FACT_FIELDS):
+        return Intent.AMC, None, field, method, False, False
 
     if field is not None:
-        ambiguous = scheme_id is None and field not in {"aum"} and not _is_amc_level(normalized)
-        return Intent.FACT, scheme_id, field, method, ambiguous
+        if aggregate and field in SCHEME_FACT_FIELDS and scheme_id is None:
+            return Intent.FACT, None, field, method, False, True
+        ambiguous = scheme_id is None and field != "aum"
+        return Intent.FACT, scheme_id, field, method, ambiguous, False
 
     if any(p.search(text) for p in HOWTO_PATTERNS):
-        return Intent.HOWTO, scheme_id, None, method, scheme_id is None
+        return Intent.HOWTO, scheme_id, None, method, scheme_id is None, False
 
     if scheme_id is not None:
-        return Intent.FACT, scheme_id, None, method, False
+        return Intent.FACT, scheme_id, None, method, False, False
 
-    return Intent.UNCLEAR, None, None, method, False
+    return Intent.UNCLEAR, None, None, method, False, False
 
 
 def _is_amc_level(normalized: str) -> bool:
     return bool(re.search(r"\bhdfc mutual fund\b|\bamc\b|\bfund house\b", normalized))
 
 
-def understand(text: str) -> tuple[Query, Settings]:
+def understand(text: str, context: str | None = None) -> tuple[Query, Settings]:
     from ingest.config import load_settings
 
     settings = load_settings()
     normalized = normalize(text)
-    intent, scheme_id, field, method, ambiguous = classify(text, normalized, settings)
+    context_normalized = normalize(context) if context else ""
+    intent, scheme_id, field, method, ambiguous, aggregate = classify(
+        text, normalized, settings, context_normalized
+    )
 
     confidence = 1.0 if intent.value.startswith("REFUSE") else 0.9
     if intent == Intent.FACT and scheme_id and field:
+        confidence = 0.95
+    elif intent == Intent.FACT and aggregate:
         confidence = 0.95
     elif intent == Intent.UNCLEAR:
         confidence = 0.2
@@ -287,6 +491,7 @@ def understand(text: str) -> tuple[Query, Settings]:
             field=field,
             ambiguous=ambiguous,
             confidence=confidence,
+            aggregate=aggregate,
         ),
         settings,
     )

@@ -84,9 +84,65 @@ REFUSALS: dict[Intent, str] = {
 
 CLARIFY = (
     "Which scheme do you mean: HDFC Large Cap Fund, HDFC Flexi Cap Fund, "
-    "HDFC ELSS Tax Saver Fund, or HDFC Mid Cap Fund?"
+    "HDFC ELSS Tax Saver Fund, or HDFC Mid Cap Fund? You can also say \"all\"."
 )
 INSUFFICIENT = "I couldn't find that in the official HDFC pages I cover."
+
+AGGREGATE_LABELS: dict[str, str] = {
+    "expense_ratio": "expense ratios",
+    "exit_load": "exit loads",
+    "min_sip": "minimum SIPs",
+    "min_lumpsum": "minimum lumpsum investments",
+    "lock_in": "lock-in periods",
+    "riskometer": "riskometer ratings",
+    "benchmark": "benchmarks",
+    "category": "categories",
+    "plan_option": "plans",
+    "aum": "AUMs",
+    "fund_manager": "fund managers",
+    "investment_objective": "investment objectives",
+    "fund_house": "fund houses",
+    "launch_date": "launch dates",
+    "registrar_agent": "registrars",
+    "portfolio_turnover": "portfolio turnovers",
+    "min_withdrawal": "minimum withdrawals",
+    "stamp_duty": "stamp duty",
+}
+
+
+def _short_scheme(fact: Fact) -> str:
+    name = fact.scheme or fact.doc_id
+    if name.startswith("HDFC "):
+        name = name[5:]
+    if name.endswith(" Fund"):
+        name = name[:-5]
+    return name
+
+
+def _aggregate_value(fact: Fact) -> str:
+    value = fact.value.strip()
+    if fact.field == "expense_ratio":
+        return f"{value}%"
+    if fact.field in {"min_sip", "min_lumpsum", "min_withdrawal"}:
+        return f"₹{value}"
+    if fact.field == "aum":
+        try:
+            return f"₹{float(value):,.2f} Cr"
+        except ValueError:
+            return value
+    if fact.field == "lock_in" and value.lower().startswith("no lock"):
+        return "no lock-in"
+    return value.rstrip(".")
+
+
+def compose_aggregate_sentence(facts: tuple[Fact, ...]) -> str:
+    if not facts:
+        return INSUFFICIENT
+    label = AGGREGATE_LABELS.get(facts[0].field, facts[0].field.replace("_", " "))
+    items = "; ".join(
+        f"{_short_scheme(fact)} — {_aggregate_value(fact)}" for fact in facts
+    )
+    return f"Across the HDFC schemes I cover, the {label} are: {items}."
 
 
 def _complete_prose(messages: list[dict[str, str]], settings: Settings) -> str:
@@ -134,6 +190,11 @@ def _word_chunks(text: str, size: int = 6) -> Iterator[str]:
 
 
 def _body(q: Query, ev: Evidence, settings: Settings) -> tuple[str, str]:
+    if ev.kind == "aggregate" and ev.facts:
+        text = compose_aggregate_sentence(ev.facts)
+        ok, cleaned, reason = verify(text, ev, settings)
+        return (cleaned if ok else text), ("aggregate" if ok else reason)
+
     if ev.kind == "fact" and ev.fact is not None:
         text = compose_fact_sentence(ev.fact)
         ok, cleaned, reason = verify(text, ev, settings)

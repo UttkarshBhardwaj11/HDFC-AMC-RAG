@@ -42,7 +42,13 @@ def iter_chat(
         }
         return
 
-    q, ev, _ = retrieve_for_text(message)
+    # Prior user turn is used only to resolve terse follow-ups such as "all"
+    # or "what about the expense ratio?".
+    previous_user = next(
+        (turn.content for turn in reversed(store.get(session_id)) if turn.role == "user"),
+        None,
+    )
+    q, ev, _ = retrieve_for_text(message, context=previous_user)
 
     body_parts: list[str] = []
     for event, data in iter_answer(q, ev, settings):

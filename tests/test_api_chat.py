@@ -18,15 +18,23 @@ client = TestClient(app)
 URL_RE = re.compile(r"https?://\S+")
 
 
-def ask(question: str) -> tuple[str, dict[str, Any], dict[str, Any]]:
-    response = client.post("/api/chat", json={"message": question})
+def ask(
+    question: str, session_id: str | None = None
+) -> tuple[str, dict[str, Any], dict[str, Any]]:
+    payload: dict[str, Any] = {"message": question}
+    if session_id:
+        payload["session_id"] = session_id
+    response = client.post("/api/chat", json=payload)
     assert response.status_code == 200, response.text
     frames = parse_frames(response.text)
     body = "".join(str(data["delta"]) for event, data in frames if event == "token")
     meta = next(data for event, data in frames if event == "meta")
-    source = next(data for event, data in frames if event == "source")
+    source = next((data for event, data in frames if event == "source"), {})
     done = next(data for event, data in frames if event == "done")
-    assert [event for event, _ in frames][-3:] == ["meta", "source", "done"]
+    if source:
+        assert [event for event, _ in frames][-3:] == ["meta", "source", "done"]
+    else:
+        assert [event for event, _ in frames][-2:] == ["meta", "done"]
     return body, {**meta, **source, **done}, {event: data for event, data in frames}
 
 
@@ -119,6 +127,77 @@ def test_health_examples_and_corpus() -> None:
     assert client.get("/api/health").json()["status"] == "ok"
     assert len(client.get("/api/examples").json()["examples"]) == 3
     assert len(client.get("/api/corpus").json()["documents"]) == 6
+
+
+def test_followup_all_aggregates_across_schemes() -> None:
+    """Regression: 'fund managers name' -> 'all' must answer, not fail."""
+    session = "aggregate-all-session"
+    _, first_meta, _ = ask("fund managers name", session)
+    assert first_meta["kind"] == "clarify"
+
+    body, meta, _ = ask("all", session)
+    assert meta["kind"] == "aggregate"
+    for name in ("Prashant Jain", "Vinay Kulkarni", "Chirag Setalvad"):
+        assert name in body, body
+    assert count_sentences(body) <= 3
+    assert meta["url"] == "https://groww.in/mutual-funds/amc/hdfc-mutual-funds"
+    assert meta["snapshot_date"] == "2026-11-29"
+
+
+def test_followup_inherits_previous_scheme() -> None:
+    session = "followup-scheme-session"
+    ask("ELSS lock-in?", session)
+    body, meta, _ = ask("what about the expense ratio?", session)
+    assert meta["kind"] == "fact"
+    assert meta["scheme_id"] == "hdfc_elss"
+    assert meta["field"] == "expense_ratio"
+    assert "1.18" in body
+
+
+def test_aggregate_direct_question() -> None:
+    body, meta, _ = ask("exit load for all funds")
+    assert meta["kind"] == "aggregate"
+    assert "Large Cap" in body and "Nil" in body
+    assert count_sentences(body) <= 3
+
+
+@pytest.mark.parametrize(
+    "question,expected,field",
+    (
+        ("Tell me about HDFC AMC", "largest mutual fund", "amc_overview"),
+        ("Who is the CEO of HDFC AMC?", "Navneet Munot", "amc_ceo"),
+        ("When was HDFC AMC incorporated?", "1999-12-10", "amc_incorporation_date"),
+        ("What is the total AUM of HDFC AMC?", "933,671.14", "amc_total_aum"),
+    ),
+)
+def test_broader_amc_facts(question: str, expected: str, field: str) -> None:
+    body, meta, _ = ask(question)
+    assert meta["kind"] == "fact"
+    assert meta["field"] == field
+    assert expected in body
+    assert meta["url"].endswith("/amc/hdfc-mutual-funds")
+
+
+def test_trustee_list_is_not_truncated_at_honorifics() -> None:
+    body, meta, _ = ask("Who are the trustees of HDFC AMC?")
+    assert meta["kind"] == "fact"
+    assert all(
+        name in body
+        for name in ("Vimal Bhandari", "Mehernosh Kapadia", "Dindayal Jalan")
+    )
+    assert count_sentences(body) <= 3
+
+
+def test_expanded_scheme_facts() -> None:
+    body, meta, _ = ask("What is the investment objective of HDFC Large Cap Fund?")
+    assert meta["kind"] == "fact"
+    assert meta["scheme_id"] == "hdfc_large_cap"
+    assert meta["field"] == "investment_objective"
+    assert "Large-Cap companies" in body
+
+    body, meta, _ = ask("What is the registrar of HDFC Mid Cap?")
+    assert meta["field"] == "registrar_agent"
+    assert "CAMS" in body
 
 
 def test_insufficient_answer_accepts_allowlisted_corpus_source() -> None:

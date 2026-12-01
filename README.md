@@ -1,6 +1,6 @@
 # Mutual Fund FAQ
 
-Facts-only assistant for four HDFC Direct Growth schemes, served from **six allowlisted Groww pages**. Every factual answer is ≤3 sentences with exactly one source link and a freshness line. No advice, no performance claims, no PII.
+Facts-only assistant for **HDFC AMC and its four Direct Growth schemes**, served from **six allowlisted Groww pages**. It answers AMC-level questions (CEO, trustees, AUM, address), per-scheme questions (expense ratio, exit load, manager, launch date, objective), and "all funds" comparisons. Every factual answer is ≤3 sentences with exactly one source link and a freshness line. No advice, no performance claims, no PII.
 
 ## Quickstart (5 lines)
 
@@ -63,6 +63,9 @@ Each RAG stage is separately runnable via `python -m ingest.pipeline --stage {lo
 ## API
 
 `POST /api/chat` → SSE frames `token* → meta → source → done`; `GET /api/health`, `/api/examples`, `/api/corpus`.
+`meta.kind` is `fact`, `aggregate`, `prose`, `clarify`, or `insufficient`. Aggregate
+answers cover all four schemes but cite the AMC overview page so the one-link rule holds.
+Terse follow-ups ("all", "what about the expense ratio?") reuse the previous user turn.
 Refusals emit `meta.kind = "refusal"` before any retrieval and carry one educational link.
 
 ## Known limits

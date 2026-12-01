@@ -17,7 +17,13 @@ from ingest.chunker import Chunk
 from ingest.config import Settings, load_settings
 from ingest.models import Fact
 from retrieval import fusion, lexical
-from retrieval.query_understanding import Intent, Query, understand
+from retrieval.query_understanding import (
+    AMC_FACT_FIELDS,
+    SCHEME_FACT_FIELDS,
+    Intent,
+    Query,
+    understand,
+)
 
 MMR_TOP_K = 4
 
@@ -33,6 +39,7 @@ class Evidence:
     confidence: float
     top_doc_ids: tuple[str, ...]
     reason: str = ""
+    facts: tuple[Fact, ...] = ()
 
 
 def _fact_from_row(row: dict[str, str]) -> Fact:
@@ -162,6 +169,11 @@ def retrieve(q: Query, settings: Settings) -> Evidence:
             reason="ambiguous_scheme",
         )
 
+    # An unclear question has no field or scheme to ground retrieval. Returning
+    # here avoids paying the embedding-model cost just to say "I don't know".
+    if q.intent == Intent.UNCLEAR:
+        return _insufficient(settings, "unclear_question")
+
     # Statement how-tos are not in the five pages (capability flag).
     if q.field == "statement_download" and not settings.capabilities.get(
         "statement_download", False
@@ -170,7 +182,44 @@ def retrieve(q: Query, settings: Settings) -> Evidence:
 
     facts = load_facts_index()
 
-    # --- 1a. structured how-to plane (official help article) ----------------
+    # --- 1a. AMC facts (one page, no scheme needed) -------------------------
+    if q.field in AMC_FACT_FIELDS:
+        fact = facts.get(("amc_hdfc", q.field))
+        if fact is not None:
+            amc = settings.doc("amc_hdfc")
+            return Evidence(
+                kind="fact",
+                fact=fact,
+                chunks=(),
+                source_url=fact.url,
+                source_name=amc.name,
+                snapshot_date=fact.snapshot_date,
+                confidence=0.95,
+                top_doc_ids=("amc_hdfc",),
+            )
+
+    # --- 1b. aggregate across every scheme page -----------------------------
+    if q.aggregate and q.field in SCHEME_FACT_FIELDS:
+        collected = tuple(
+            fact
+            for spec in settings.scheme_docs
+            if (fact := facts.get((spec.id, q.field))) is not None and fact.value.strip()
+        )
+        if len(collected) >= 2:
+            amc = settings.doc("amc_hdfc")
+            return Evidence(
+                kind="aggregate",
+                fact=None,
+                facts=collected,
+                chunks=(),
+                source_url=amc.url,
+                source_name=amc.name,
+                snapshot_date=settings.snapshot,
+                confidence=0.95,
+                top_doc_ids=tuple(f.doc_id for f in collected),
+            )
+
+    # --- 1c. structured how-to plane (official help article) ----------------
     if q.field == "statement_download" and settings.capabilities.get("statement_download"):
         for doc in settings.docs:
             if doc.page_type != "help":
@@ -243,8 +292,10 @@ def retrieve(q: Query, settings: Settings) -> Evidence:
     )
 
 
-def retrieve_for_text(text: str) -> tuple[Query, Evidence, Settings]:
-    q, settings = understand(text)
+def retrieve_for_text(
+    text: str, context: str | None = None
+) -> tuple[Query, Evidence, Settings]:
+    q, settings = understand(text, context=context)
     return q, retrieve(q, settings), settings
 
 
@@ -258,6 +309,7 @@ def _as_json(q: Query, ev: Evidence) -> dict[str, Any]:
             "intent": q.intent.value,
             "field": q.field,
             "ambiguous": q.ambiguous,
+            "aggregate": q.aggregate,
             "confidence": q.confidence,
         },
         "evidence": {
@@ -267,6 +319,7 @@ def _as_json(q: Query, ev: Evidence) -> dict[str, Any]:
             "source_name": ev.source_name,
             "snapshot_date": ev.snapshot_date.isoformat() if ev.snapshot_date else None,
             "fact": ev.fact.as_dict() if ev.fact else None,
+            "facts": [f.as_dict() for f in ev.facts],
             "top_doc_ids": list(ev.top_doc_ids),
             "chunks": [
                 {"id": c.id, "doc_id": c.doc_id, "section": c.section, "text": c.text}

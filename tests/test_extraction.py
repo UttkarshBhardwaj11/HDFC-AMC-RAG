@@ -74,6 +74,12 @@ def test_amc_facts() -> None:
     facts = _facts_for("amc_hdfc")
     assert facts["amc_name"] == "HDFC Mutual Fund"
     assert int(facts["amc_scheme_count"]) > 0
+    assert "largest mutual fund" in facts["amc_overview"]
+    assert facts["amc_ceo"] == "Navneet Munot"
+    assert facts["amc_incorporation_date"] == "1999-12-10"
+    assert "Vimal Bhandari" in facts["amc_trustees"]
+    assert facts["amc_total_aum"].startswith("₹933,671.14")
+    assert facts["amc_cio"].startswith("Head – Equities")
 
 
 def test_missing_expense_ratio_fails_loudly() -> None:

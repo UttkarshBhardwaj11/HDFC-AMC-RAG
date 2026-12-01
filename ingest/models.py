@@ -84,6 +84,9 @@ REQUIRED_SCHEME_FIELDS: tuple[str, ...] = (
     "riskometer",
     "benchmark",
     "fund_manager",
+    "investment_objective",
+    "fund_house",
+    "launch_date",
 )
 
 # Fields required only for specific categories.

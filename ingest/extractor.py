@@ -29,10 +29,28 @@ FACT_FIELDS: tuple[str, ...] = (
     "plan_option",
     "aum",
     "amc_name",
+    "amc_overview",
     "amc_scheme_count",
     "amc_total_aum",
     "amc_website",
+    "amc_ceo",
+    "amc_md",
+    "amc_cio",
+    "amc_incorporation_date",
+    "amc_trustee",
+    "amc_trustees",
+    "amc_sponsor",
+    "amc_address",
+    "amc_compliance_officer",
+    "amc_investor_service_officer",
     "fund_manager",
+    "investment_objective",
+    "fund_house",
+    "launch_date",
+    "registrar_agent",
+    "portfolio_turnover",
+    "min_withdrawal",
+    "stamp_duty",
     "statement_download",
 )
 
@@ -49,10 +67,28 @@ FIELD_SECTIONS: dict[str, str] = {
     "plan_option": "Fund details",
     "aum": "Fund details",
     "amc_name": "AMC overview",
+    "amc_overview": "AMC overview",
     "amc_scheme_count": "AMC overview",
     "amc_total_aum": "AMC overview",
     "amc_website": "AMC overview",
+    "amc_ceo": "AMC overview",
+    "amc_md": "AMC overview",
+    "amc_cio": "AMC overview",
+    "amc_incorporation_date": "AMC overview",
+    "amc_trustee": "AMC overview",
+    "amc_trustees": "AMC overview",
+    "amc_sponsor": "AMC overview",
+    "amc_address": "AMC overview",
+    "amc_compliance_officer": "AMC overview",
+    "amc_investor_service_officer": "AMC overview",
     "fund_manager": "Fund details",
+    "investment_objective": "Investment objective",
+    "fund_house": "Fund details",
+    "launch_date": "Fund details",
+    "registrar_agent": "Fund details",
+    "portfolio_turnover": "Fund details",
+    "min_withdrawal": "Fund details",
+    "stamp_duty": "Stamp duty",
     "statement_download": "Reports",
 }
 
@@ -234,6 +270,83 @@ def _scheme_facts(doc: Document, spec: DocSpec) -> list[Fact]:
             _make(doc, spec, "fund_manager", manager, "text", f"Fund manager: {manager}")
         )
 
+    if p.get("description"):
+        objective = _clean(p["description"])
+        facts.append(
+            _make(
+                doc,
+                spec,
+                "investment_objective",
+                objective,
+                "text",
+                f"Investment objective: {objective}",
+            )
+        )
+
+    if p.get("fund_house"):
+        house = _clean(p["fund_house"])
+        facts.append(
+            _make(doc, spec, "fund_house", house, "text", f"Fund house: {house}")
+        )
+
+    if p.get("launch_date"):
+        launched = _clean(p["launch_date"])
+        facts.append(
+            _make(
+                doc,
+                spec,
+                "launch_date",
+                launched,
+                "date",
+                f"Launch date: {launched}",
+            )
+        )
+
+    if p.get("registrar_agent"):
+        registrar = _clean(p["registrar_agent"])
+        facts.append(
+            _make(
+                doc,
+                spec,
+                "registrar_agent",
+                registrar,
+                "text",
+                f"Registrar and transfer agent: {registrar}",
+            )
+        )
+
+    if p.get("portfolio_turnover") is not None:
+        turnover = _num(p["portfolio_turnover"])
+        facts.append(
+            _make(
+                doc,
+                spec,
+                "portfolio_turnover",
+                turnover,
+                "%",
+                f"Portfolio turnover: {turnover}%",
+            )
+        )
+
+    if p.get("min_withdrawal") is not None:
+        amount = _inr(p["min_withdrawal"])
+        facts.append(
+            _make(
+                doc,
+                spec,
+                "min_withdrawal",
+                str(int(float(p["min_withdrawal"]))),
+                "INR",
+                f"Minimum withdrawal: ₹{amount}",
+            )
+        )
+
+    if p.get("stamp_duty"):
+        duty = _clean(p["stamp_duty"])
+        facts.append(
+            _make(doc, spec, "stamp_duty", duty, "text", f"Stamp duty: {duty}")
+        )
+
     return facts
 
 
@@ -248,6 +361,14 @@ def _amc_facts(doc: Document, spec: DocSpec) -> list[Fact]:
         facts.append(
             _make(doc, spec, "amc_name", name, "text", f"Fund house: {name}")
         )
+    if doc.sections:
+        first = _clean(doc.sections[0].text)
+        parts = re.split(
+            r"(?<![A-Z]\.)(?<!Ltd\.)(?<!Mr\.)(?<=[.!?])\s+(?=[A-Z])", first
+        )
+        overview = " ".join(parts[:2]).strip()
+        if overview:
+            facts.append(_make(doc, spec, "amc_overview", overview, "text", overview))
     if listing.get("total_results") is not None:
         count = str(int(listing["total_results"]))
         facts.append(
@@ -274,6 +395,44 @@ def _amc_facts(doc: Document, spec: DocSpec) -> list[Fact]:
         facts.append(
             _make(doc, spec, "amc_website", site, "url", f"Official website: {site}")
         )
+
+    def add(field: str, raw: object, raw_prefix: str, unit: str = "text") -> None:
+        if raw in (None, "", []):
+            return
+        if isinstance(raw, list):
+            value = ", ".join(_clean(item) for item in raw if item)
+        else:
+            value = _clean(raw)
+        if value:
+            facts.append(_make(doc, spec, field, value, unit, f"{raw_prefix}: {value}"))
+
+    ceo = key_info.get("ceo")
+    if ceo:
+        add("amc_ceo", re.sub(r"\s*\(.*?\)\s*", " ", _clean(ceo)), "CEO")
+    add("amc_md", key_info.get("md"), "Managing director")
+    add("amc_cio", key_info.get("cio"), "Chief investment officer")
+    incorporation = key_info.get("amc_incorporation_date")
+    if incorporation:
+        add(
+            "amc_incorporation_date",
+            str(incorporation).split("T")[0],
+            "Incorporation date",
+            "date",
+        )
+    add("amc_trustee", key_info.get("trustee_organisation"), "Trustee company")
+    add("amc_trustees", key_info.get("name_of_trustee"), "Trustees")
+    add("amc_sponsor", key_info.get("sponsor_name"), "Sponsors")
+    add("amc_address", key_info.get("address"), "Registered address")
+    add(
+        "amc_compliance_officer",
+        key_info.get("compliance_officer"),
+        "Compliance officer",
+    )
+    add(
+        "amc_investor_service_officer",
+        key_info.get("investor_service_officer"),
+        "Investor service officer",
+    )
     return facts
 
 

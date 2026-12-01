@@ -11,7 +11,12 @@ import re
 from ingest.config import Settings
 from retrieval.retriever import Evidence
 
-SENTENCE_RE = re.compile(r"(?<=[.!?])\s+(?=[A-Z0-9₹\"'(])")
+# Do not split after honorifics/initials ("Mr. Vimal", "H. T. Parekh") or
+# common abbreviations. Otherwise a single factual list is cut mid-name.
+SENTENCE_RE = re.compile(
+    r"(?<![A-Z]\.)(?<!Mr\.)(?<!Mrs\.)(?<!Ms\.)(?<!Dr\.)(?<!Ltd\.)(?<!vs\.)"
+    r"(?<!No\.)(?<!Rs\.)(?<=[.!?])\s+(?=[A-Z0-9₹\"'(])"
+)
 NUMBER_RE = re.compile(r"\d[\d,]*(?:\.\d+)?")
 
 
@@ -36,6 +41,8 @@ def numbers_in(text: str) -> set[str]:
 
 def evidence_numbers(ev: Evidence) -> set[str]:
     parts = [ev.fact.raw_text, ev.fact.value, ev.fact.unit] if ev.fact else []
+    for fact in ev.facts:
+        parts.extend([fact.raw_text, fact.value, fact.unit])
     parts.extend(c.text for c in ev.chunks)
     return numbers_in(" ".join(parts))
 

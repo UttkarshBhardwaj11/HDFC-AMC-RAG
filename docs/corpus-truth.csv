@@ -27,3 +27,10 @@ hdfc_mid_cap,HDFC Mid Cap Fund,lock_in,No lock-in,text,no lock-in section (non-E
 hdfc_mid_cap,HDFC Mid Cap Fund,riskometer,Very High,text,groww return_stats risk
 hdfc_mid_cap,HDFC Mid Cap Fund,benchmark,NIFTY Midcap 150 Total Return Index,text,groww fund benchmark row
 hdfc_mid_cap,HDFC Mid Cap Fund,fund_manager,Chirag Setalvad,text,groww __NEXT_DATA__ fund_manager
+hdfc_large_cap,HDFC Large Cap Fund,investment_objective,The scheme seeks to provide long-term capital appreciation/income by investing predominantly in Large-Cap companies.,text,groww __NEXT_DATA__ description
+hdfc_large_cap,HDFC Large Cap Fund,fund_house,HDFC Mutual Fund,text,groww __NEXT_DATA__ fund_house
+hdfc_large_cap,HDFC Large Cap Fund,launch_date,01-Jan-2013,date,groww __NEXT_DATA__ launch_date
+hdfc_large_cap,HDFC Large Cap Fund,registrar_agent,CAMS,text,groww __NEXT_DATA__ registrar_agent
+hdfc_large_cap,HDFC Large Cap Fund,portfolio_turnover,18,%,groww __NEXT_DATA__ portfolio_turnover
+hdfc_large_cap,HDFC Large Cap Fund,min_withdrawal,100,INR,groww __NEXT_DATA__ min_withdrawal
+hdfc_large_cap,HDFC Large Cap Fund,stamp_duty,"0.005% (from July 1st, 2020)",text,groww __NEXT_DATA__ stamp_duty

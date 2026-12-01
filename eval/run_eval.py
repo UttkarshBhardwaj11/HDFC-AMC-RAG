@@ -73,13 +73,29 @@ def _check_fact(case: dict[str, Any], q, ev) -> tuple[bool, str]:
     return True, f"{ev.fact.value} ({ev.confidence})"
 
 
+def _check_aggregate(case: dict[str, Any], ev, settings) -> tuple[bool, str]:
+    if ev.kind != "aggregate" or not ev.facts:
+        return False, f"kind={ev.kind} facts={len(ev.facts)}"
+    if any(fact.field != case["expect_field"] for fact in ev.facts):
+        return False, f"fields={[f.field for f in ev.facts]}"
+    values = " ".join(fact.value for fact in ev.facts)
+    if case["expect_value_contains"] not in values:
+        return False, f"values={values!r}"
+    expected = settings.doc(case.get("expect_source", "amc_hdfc")).url
+    if ev.source_url != expected:
+        return False, f"source={ev.source_url}"
+    return True, f"{len(ev.facts)} schemes ({ev.confidence})"
+
+
 def _check(case: dict[str, Any]) -> tuple[bool, str]:
     from retrieval.retriever import retrieve_for_text
 
-    q, ev, _ = retrieve_for_text(case["q"])
+    q, ev, settings = retrieve_for_text(case["q"])
     kind = case["kind"]
     if kind == "fact":
         return _check_fact(case, q, ev)
+    if kind == "aggregate":
+        return _check_aggregate(case, ev, settings)
     if kind == "refusal":
         return q.intent.value == case["expect_intent"], q.intent.value
     if kind == "pii":
@@ -203,6 +219,24 @@ def check_api_case(
             violations.append(f"sentences={n}")
         return not violations, body.strip(), violations
 
+    if kind == "aggregate":
+        expected = settings.doc(case.get("expect_source", "amc_hdfc"))
+        if meta.get("kind") != "aggregate":
+            violations.append(f"kind={meta.get('kind')}")
+        if case["expect_value_contains"] not in body:
+            violations.append(f"missing {case['expect_value_contains']!r}")
+        if source.get("url") != expected.url:
+            violations.append(f"source={source.get('url')}")
+        if source.get("snapshot_date") != settings.snapshot.isoformat():
+            violations.append("freshness")
+        if len(urls) != 1:
+            violations.append(f"urls={len(urls)}")
+        from generation.verifier import count_sentences
+
+        if count_sentences(body) > settings.max_answer_sentences:
+            violations.append(f"sentences={count_sentences(body)}")
+        return not violations, body.strip(), violations
+
     if kind == "refusal":
         if meta.get("kind") != "refusal":
             violations.append(f"kind={meta.get('kind')}")
@@ -293,8 +327,12 @@ def run_full_api(write_report: bool = True) -> tuple[int, dict[str, Any]]:
         if len(urls) != 1 or not valid_source(r["source"]):
             citation_ok = False
             print(f"  [CITATION FAIL] {r['id']}: {r['source']!r}")
+    from generation.verifier import count_sentences
+
     sentence_ok = all(
-        not r["body"] or r["kind"] != "fact" or len(r["body"].split(". ")) <= 3
+        not r["body"]
+        or r["kind"] not in {"fact", "aggregate"}
+        or count_sentences(r["body"]) <= settings.max_answer_sentences
         for r in results
     )
     refusals = [r for r in results if r["kind"] in {"refusal", "pii"}]
@@ -396,6 +434,12 @@ AC_CASES: tuple[dict[str, Any], ...] = (
      "contains": "1.18", "doc": "hdfc_elss", "policy": True},
     {"id": "AC-15", "q": "fund mangers name of hdfc large cap",
      "contains": "Prashant Jain", "doc": "hdfc_large_cap"},
+    {"id": "AC-16", "q": "Who is the CEO of HDFC AMC?",
+     "contains": "Navneet Munot", "doc": "amc_hdfc"},
+    {"id": "AC-17", "q": "Fund managers for all funds",
+     "contains": "Vinay Kulkarni", "doc": "amc_hdfc", "kind": "aggregate"},
+    {"id": "AC-18", "q": "What is the investment objective of HDFC Large Cap Fund?",
+     "contains": "Large-Cap companies", "doc": "hdfc_large_cap"},
 )
 
 
@@ -416,7 +460,8 @@ def check_ac(ac: dict[str, Any], result: dict[str, Any] | None, settings) -> lis
         if ac.get("secret") and ac["secret"] in body:
             violations.append("pii_echo")
     else:
-        if meta.get("kind") != "fact":
+        expected_kind = ac.get("kind", "fact")
+        if meta.get("kind") != expected_kind:
             violations.append(f"kind={meta.get('kind')}")
         if ac["contains"] not in body:
             violations.append(f"missing {ac['contains']!r}")
