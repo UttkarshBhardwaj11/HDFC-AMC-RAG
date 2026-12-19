@@ -114,7 +114,8 @@ def test_offline_never_touches_network(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(httpx.Client, "get", boom)
     settings = load_settings()
     for spec in settings.docs:
-        assert fetch(spec, settings, offline=True).html
+        raw = fetch(spec, settings, offline=True)
+        assert raw.html or raw.pdf_bytes
 
 
 def test_facts_json_is_deterministic(tmp_path: Path) -> None:
@@ -126,3 +127,52 @@ def test_facts_json_is_deterministic(tmp_path: Path) -> None:
     pipeline.run_load(settings, offline=True)
     second = (Path(__file__).resolve().parents[1] / "data" / "facts.json").read_bytes()
     assert first == second
+
+
+def test_all_pdf_docs_load_and_strip_performance_content() -> None:
+    from guardrails.performance import claim_in_output
+    from ingest.parser import UNSAFE_PDF_RE
+
+    settings = load_settings()
+    pdf_specs = [d for d in settings.docs if d.is_pdf]
+    assert len(pdf_specs) == 20
+    for spec in pdf_specs:
+        doc = parse(fetch(spec, settings, offline=True), spec)
+        assert doc.sections, spec.id
+        text = " ".join(s.text for s in doc.sections)
+        assert not UNSAFE_PDF_RE.search(text), spec.id
+        assert not claim_in_output(text), spec.id
+        if not spec.is_scheme:
+            assert extract(doc, spec) == []
+
+
+def test_small_cap_facts_come_from_official_hdfc_documents() -> None:
+    settings = load_settings()
+    spec = settings.doc("hdfc_small_cap")
+    facts = {f.field: f for f in extract(parse(fetch(spec, settings, offline=True), spec), spec)}
+    assert facts["expense_ratio"].value == "0.76"
+    assert facts["expense_ratio"].url.endswith("/mutual-funds/factsheets")
+    assert facts["aum"].value == "40825.89"
+    assert facts["aum"].url.endswith("/mutual-funds/factsheets")
+    assert facts["exit_load"].value == "1% if redeemed within 1 year"
+    assert facts["exit_load"].url.endswith("/scheme-summary")
+    assert facts["benchmark"].value == "BSE 250 SmallCap (Total Returns Index)"
+    assert "Harish Bihani" in facts["fund_manager"].value
+    assert facts["category"].value == "Small Cap Fund"
+    assert facts["launch_date"].value == "April 03, 2008"
+    assert all(f.url.startswith("https://www.hdfcfund.com/") for f in facts.values())
+
+
+def test_pdf_chunks_use_scheme_bucket_and_official_hub() -> None:
+    from ingest.chunker import chunk_document
+
+    settings = load_settings()
+    spec = settings.doc("hdfc_small_cap_kim")
+    doc = parse(fetch(spec, settings, offline=True), spec)
+    chunks = chunk_document(doc, spec, extract(doc, spec))
+    assert chunks
+    for chunk in chunks:
+        assert chunk.metadata["scheme_id"] == "hdfc_small_cap"
+        assert chunk.metadata["source_type"] == "pdf"
+        assert chunk.metadata["url"] == "https://www.hdfcfund.com/mutual-funds/fund-documents/kim"
+        assert "HDFC Small Cap Fund" in chunk.header

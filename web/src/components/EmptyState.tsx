@@ -18,8 +18,9 @@ export function EmptyState({ examples, onPick }: Props) {
         Mutual Fund FAQ
       </h1>
       <p className="mt-3 max-w-md text-[15px] leading-relaxed text-[color:var(--text-muted)]">
-        Ask a factual question about HDFC Large Cap, Flexi Cap, ELSS Tax Saver or Mid Cap
-        Direct Growth. Answers come only from official Groww pages.
+        Ask a factual question about HDFC Large Cap, Flexi Cap, ELSS Tax Saver, Mid Cap
+        or Small Cap Direct Growth. Answers come only from official Groww pages and
+        HDFC scheme documents.
       </p>
 
       {examples.length > 0 && (

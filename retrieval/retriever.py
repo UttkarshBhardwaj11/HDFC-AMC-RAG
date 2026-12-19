@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from datetime import date
 from typing import Any
 
-from ingest.chunker import Chunk
+from ingest.chunker import Chunk, header_for
 from ingest.config import Settings, load_settings
 from ingest.models import Fact
 from retrieval import fusion, lexical
@@ -74,11 +74,7 @@ def _chunk_from_meta(chunk_id: str, text: str, meta: dict[str, Any], settings: S
     doc_id = meta["doc_id"]
     spec = settings.doc(doc_id)
     section = meta.get("section", "")
-    if spec.is_scheme:
-        plan = " ".join(p for p in (spec.plan, spec.option) if p)
-        header = f"{spec.scheme} ({plan}) · {section} · "
-    else:
-        header = f"{spec.name} · {section} · "
+    header = header_for(spec, section)
     return Chunk(
         id=chunk_id,
         doc_id=doc_id,
@@ -97,7 +93,7 @@ def _vector_search(
     from ingest.embedder import get_collection
 
     collection = get_collection(settings)
-    where = {"doc_id": q.scheme_id} if q.scheme_id else None
+    where = {"scheme_id": q.scheme_id} if q.scheme_id else None
     result = collection.query(
         query_texts=[q.normalized],
         n_results=settings.top_k,

@@ -119,11 +119,17 @@ def split_prose(text: str, *, target: int = TARGET_CHARS, maximum: int = MAX_CHA
     return [c for c in chunks if len(c) >= MIN_CHARS] or [text[:maximum]]
 
 
-def _header(spec: DocSpec, section: str) -> str:
-    if spec.is_scheme:
-        plan = " ".join(p for p in (spec.plan, spec.option) if p)
-        return f"{spec.scheme} ({plan}) · {section} · "
+def header_for(spec: DocSpec, section: str) -> str:
+    plan = " ".join(p for p in (spec.plan, spec.option) if p)
+    if spec.scheme:
+        if plan:
+            return f"{spec.scheme} ({plan}) · {section} · "
+        return f"{spec.scheme} · {section} · "
     return f"{spec.name} · {section} · "
+
+
+def _header(spec: DocSpec, section: str) -> str:
+    return header_for(spec, section)
 
 
 def _metadata(
@@ -133,7 +139,10 @@ def _metadata(
         "doc_id": doc.doc_id,
         "url": doc.url,
         "page_type": doc.page_type,
+        "source_type": spec.source_type,
+        "source_kind": spec.doc_kind or "",
         "scheme": spec.scheme or "",
+        "scheme_id": spec.effective_scheme_id,
         "plan": spec.plan or "",
         "option": spec.option or "",
         "category": spec.category or "",

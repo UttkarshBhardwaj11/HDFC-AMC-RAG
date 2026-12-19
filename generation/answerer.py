@@ -66,8 +66,8 @@ REFUSALS: dict[Intent, str] = {
         "and can't give investment advice or recommendations."
     ),
     Intent.REFUSE_PERFORMANCE: (
-        "I can't provide returns, performance forecasts or comparisons. "
-        "I can only share factual scheme details from the official pages."
+        "I can't provide returns, performance forecasts, portfolio holdings or comparisons. "
+        "I can only share factual scheme details from the official HDFC pages and documents."
     ),
     Intent.REFUSE_PII: (
         "I can't accept or use personal or account details. "
@@ -77,16 +77,17 @@ REFUSALS: dict[Intent, str] = {
         "I answer only factual questions about the HDFC schemes in my corpus."
     ),
     Intent.OUT_OF_CORPUS: (
-        "That appears to be outside the five HDFC pages I can answer from, "
+        "That appears to be outside the HDFC schemes and documents I can answer from, "
         "so I don't have a verified answer."
     ),
 }
 
 CLARIFY = (
     "Which scheme do you mean: HDFC Large Cap Fund, HDFC Flexi Cap Fund, "
-    "HDFC ELSS Tax Saver Fund, or HDFC Mid Cap Fund? You can also say \"all\"."
+    "HDFC ELSS Tax Saver Fund, HDFC Mid Cap Fund, or HDFC Small Cap Fund? "
+    'You can also say "all".'
 )
-INSUFFICIENT = "I couldn't find that in the official HDFC pages I cover."
+INSUFFICIENT = "I couldn't find that in the official HDFC pages and documents I cover."
 
 AGGREGATE_LABELS: dict[str, str] = {
     "expense_ratio": "expense ratios",

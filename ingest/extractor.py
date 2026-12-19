@@ -149,6 +149,8 @@ def _make(
     value: str,
     unit: str,
     raw_text: str,
+    *,
+    url: str | None = None,
 ) -> Fact:
     return Fact(
         fact_id=f"{doc.doc_id}:{field}",
@@ -162,7 +164,7 @@ def _make(
         unit=unit,
         raw_text=raw_text,
         section=FIELD_SECTIONS.get(field, "Overview"),
-        url=doc.url,
+        url=url or doc.url,
         snapshot_date=doc.snapshot_date,
     )
 
@@ -454,11 +456,41 @@ def _help_facts(doc: Document, spec: DocSpec) -> list[Fact]:
     return [_make(doc, spec, "statement_download", value, "text", text)]
 
 
+def _apply_overrides(doc: Document, spec: DocSpec, facts: list[Fact]) -> list[Fact]:
+    """Replace or add facts explicitly specified in corpus.yaml overrides."""
+    if not spec.fact_overrides:
+        return facts
+    by_field = {f.field: f for f in facts}
+    for field, override in spec.fact_overrides.items():
+        value = (override.get("value") or "").strip()
+        if not value:
+            continue
+        existing = by_field.get(field)
+        unit = override.get("unit") or (existing.unit if existing else "text")
+        raw_text = override.get("raw_text") or (
+            existing.raw_text if existing else f"{field.replace('_', ' ')}: {value}"
+        )
+        by_field[field] = _make(
+            doc,
+            spec,
+            field,
+            value,
+            unit,
+            raw_text,
+            url=override.get("url") or None,
+        )
+    return list(by_field.values())
+
+
 def extract(doc: Document, spec: DocSpec) -> list[Fact]:
+    if spec.is_pdf and not spec.is_scheme:
+        # Official PDFs contribute prose chunks only; structured facts stay on
+        # scheme pages so templated answers keep a single deterministic source.
+        return []
     if spec.page_type == "help":
         facts = _help_facts(doc, spec)
     elif spec.is_scheme:
-        facts = _scheme_facts(doc, spec)
+        facts = _apply_overrides(doc, spec, _scheme_facts(doc, spec))
     else:
         facts = _amc_facts(doc, spec)
     by_field = {f.field: f for f in facts}

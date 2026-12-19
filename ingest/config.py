@@ -47,10 +47,27 @@ class DocSpec:
     option: str | None = None
     category: str | None = None
     aliases: tuple[str, ...] = ()
+    source_type: str = "html"
+    pdf_file: str | None = None
+    doc_kind: str | None = None
+    scheme_id: str | None = None
+    source_date: date | None = None
+    fact_overrides: dict[str, dict[str, str]] = field(default_factory=dict)
 
     @property
     def is_scheme(self) -> bool:
         return self.page_type == "scheme"
+
+    @property
+    def is_pdf(self) -> bool:
+        return self.source_type == "pdf"
+
+    @property
+    def effective_scheme_id(self) -> str:
+        """Scheme bucket for vector retrieval (own id for scheme pages)."""
+        if self.is_scheme:
+            return self.id
+        return self.scheme_id or ""
 
 
 @dataclass(frozen=True, slots=True)
@@ -122,6 +139,19 @@ def load_settings(require_llm: bool = False, corpus_path: Path | None = None) ->
         missing = [k for k in ("id", "url", "page_type", "name") if not entry.get(k)]
         if missing:
             raise ConfigError(f"corpus document missing {missing}: {entry!r}")
+        source_type = str(entry.get("source_type") or "html")
+        pdf_file = entry.get("pdf_file")
+        if source_type not in {"html", "pdf"}:
+            raise ConfigError(f"{entry['id']}: unsupported source_type {source_type!r}")
+        if source_type == "pdf":
+            if not pdf_file:
+                raise ConfigError(f"{entry['id']}: PDF document missing pdf_file")
+            if not (ROOT / str(pdf_file)).exists():
+                raise ConfigError(f"{entry['id']}: PDF file not found: {pdf_file}")
+        raw_source_date = entry.get("source_date")
+        source_date = (
+            _parse_snapshot(raw_source_date) if raw_source_date is not None else None
+        )
         docs.append(
             DocSpec(
                 id=str(entry["id"]),
@@ -133,15 +163,26 @@ def load_settings(require_llm: bool = False, corpus_path: Path | None = None) ->
                 option=entry.get("option"),
                 category=entry.get("category"),
                 aliases=tuple(entry.get("aliases") or ()),
+                source_type=source_type,
+                pdf_file=str(pdf_file) if pdf_file else None,
+                doc_kind=entry.get("doc_kind"),
+                scheme_id=entry.get("scheme_id"),
+                source_date=source_date,
+                fact_overrides={
+                    str(k): {str(ak): str(av) for ak, av in (v or {}).items()}
+                    for k, v in (entry.get("fact_overrides") or {}).items()
+                },
             )
         )
 
     ids = [d.id for d in docs]
-    urls = [_norm_url(d.url) for d in docs]
     if len(set(ids)) != len(ids):
         raise ConfigError(f"duplicate document ids in corpus.yaml: {ids}")
-    if len(set(urls)) != len(urls):
-        raise ConfigError("duplicate document urls in corpus.yaml")
+    scheme_ids = [d.scheme_id for d in docs if d.scheme_id]
+    if any(sid not in set(ids) for sid in scheme_ids):
+        raise ConfigError(f"unknown scheme_id in corpus.yaml: {scheme_ids}")
+    # PDFs legitimately share a document-hub URL (e.g. all SIDs cite the SID hub),
+    # so URLs do not need to be unique across documents.
 
     api_key = os.getenv("GROQ_API_KEY", "").strip() or None
     if require_llm and not api_key:

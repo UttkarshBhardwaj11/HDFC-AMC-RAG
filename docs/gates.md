@@ -20,6 +20,8 @@ the exact command used.
 | Feature | Broad AMC coverage + all-schemes follow-ups | 2026-12-01 | PASS | Added 15 AMC field patterns and 7 scheme fields from the allowlisted payloads, an aggregate answer plane for "all funds", session-context reuse for terse follow-ups ("all", "what about the expense ratio?"), and a fast `UNCLEAR` path that skips embedding for unanswerable questions. `pytest -q` → 123 passed; retrieval 48/48; eval 48/48 with 100% citation/refusal/sentence compliance; final gate 18/18 × 2; aggregate source is the AMC overview (one official link) |
 | Deploy | Render redeploy (broad coverage) | 2026-12-01 | PASS | `POST /v1/services/srv-dc6l3hqjnfac73akr2pg/deploys` → `live`; `/api/health` → 200, `warning: null`, 6 docs / **128 chunks**, `llm_configured: true`; live SSE: AMC overview, trustees, "fund managers name" → clarify → "all" → aggregate, exit-load aggregate, objective fact, context-free "all" → insufficient (1.9 s vs 12.3 s before). Web redeployed at `6dfaebf` → UI 200, bundle carries the Render API URL |
 
+| Feature | Official HDFC PDFs + Small Cap Fund coverage | 2026-12-19 | PASS | Added 20 official HDFC PDFs (SID/KIM/SSD/Fund Facts/leaflets/factsheets), fifth scheme HDFC Small Cap Fund, per-PDF hub citations and PDF performance/portfolio stripping. `pytest -q` → 149 passed; retrieval 56/56; guardrails 40/40; full eval 56/56 with 100% citation/refusal/sentence compliance; final gate 18/18 × 2; index 2639 chunks dim 384, 104 facts, snapshot dates per source |
+
 ## Resolved questions
 
 1. **Statement download (AC-7) — resolved 2026-11-29.** The user chose to add

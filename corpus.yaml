@@ -4,6 +4,8 @@ snapshot: 2026-11-29
 # ---------------------------------------------------------------------------
 # The ONLY pages this assistant may fetch, index, or cite.
 # Anything not listed here is out of corpus by construction.
+# PDF docs are official HDFC documents stored under corpus/pdfs/; their URL is
+# the official HDFC document hub page used as the single citation.
 # ---------------------------------------------------------------------------
 documents:
   - id: amc_hdfc
@@ -53,6 +55,38 @@ documents:
     url: https://groww.in/mutual-funds/hdfc-mid-cap-fund-direct-growth
     aliases: ["mid cap", "midcap", "hdfc mid cap", "mid cap fund"]
 
+  # Fifth covered scheme: no Groww page; facts come from official HDFC PDFs
+  # (SSD + November factsheet + KIM) and cite the matching HDFC hub page.
+  - id: hdfc_small_cap
+    page_type: scheme
+    source_type: pdf
+    doc_kind: ssd
+    pdf_file: corpus/pdfs/hdfc_small_cap_ssd.pdf
+    source_date: 2026-11-30
+    name: "HDFC Small Cap Fund — official scheme documents"
+    scheme: "HDFC Small Cap Fund"
+    plan: "Direct"
+    option: "Growth"
+    category: small_cap
+    url: https://www.hdfcfund.com/mutual-funds/fund-documents/scheme-summary
+    aliases: ["small cap", "smallcap", "hdfc small cap", "hdfc small cap fund", "small cap fund"]
+    fact_overrides:
+      expense_ratio:
+        value: "0.76"
+        unit: "%"
+        raw_text: "Base expense ratio (Direct): 0.76% (as on November 30, 2026)"
+        url: https://www.hdfcfund.com/mutual-funds/factsheets
+      aum:
+        value: "40825.89"
+        unit: "₹ Cr"
+        raw_text: "Assets Under Management: ₹40,825.89 Cr (as on November 30, 2026)"
+        url: https://www.hdfcfund.com/mutual-funds/factsheets
+      portfolio_turnover:
+        value: "6.17"
+        unit: "%"
+        raw_text: "Portfolio turnover: 6.17% (as on September 30, 2026)"
+        url: https://www.hdfcfund.com/mutual-funds/fund-documents/kim
+
   # Added by user decision 2026-11-29: the only in-scope page that actually
   # documents capital-gains statement download steps (AC-7).
   - id: groww_help_capital_gains
@@ -60,6 +94,196 @@ documents:
     name: "Groww Help — tax proof and capital gains statement"
     url: https://groww.in/help/my-account/ma-others/where-can-i-get-the-tax-proof-for-section-80c
     aliases: ["capital gains statement", "tax statement", "tax proof", "reports"]
+
+  # -------------------------------------------------------------------------
+  # Official HDFC PDFs (20 unique documents; duplicates de-duplicated by sha256)
+  # -------------------------------------------------------------------------
+  - id: hdfc_large_cap_sid
+    page_type: pdf
+    source_type: pdf
+    doc_kind: sid
+    pdf_file: corpus/pdfs/hdfc_large_cap_sid.pdf
+    source_date: 2026-11-25
+    scheme: "HDFC Large Cap Fund"
+    scheme_id: hdfc_large_cap
+    name: "HDFC Large Cap Fund — SID (official PDF)"
+    url: https://www.hdfcfund.com/mutual-funds/fund-documents/sid
+  - id: hdfc_large_cap_kim
+    page_type: pdf
+    source_type: pdf
+    doc_kind: kim
+    pdf_file: corpus/pdfs/hdfc_large_cap_kim.pdf
+    source_date: 2026-11-25
+    scheme: "HDFC Large Cap Fund"
+    scheme_id: hdfc_large_cap
+    name: "HDFC Large Cap Fund — KIM (official PDF)"
+    url: https://www.hdfcfund.com/mutual-funds/fund-documents/kim
+  - id: hdfc_large_cap_ssd
+    page_type: pdf
+    source_type: pdf
+    doc_kind: ssd
+    pdf_file: corpus/pdfs/hdfc_large_cap_ssd.pdf
+    source_date: 2026-11-25
+    scheme: "HDFC Large Cap Fund"
+    scheme_id: hdfc_large_cap
+    name: "HDFC Large Cap Fund — Scheme Summary Document (official PDF)"
+    url: https://www.hdfcfund.com/mutual-funds/fund-documents/scheme-summary
+  - id: hdfc_flexi_cap_sid
+    page_type: pdf
+    source_type: pdf
+    doc_kind: sid
+    pdf_file: corpus/pdfs/hdfc_flexi_cap_sid.pdf
+    source_date: 2026-11-25
+    scheme: "HDFC Flexi Cap Fund"
+    scheme_id: hdfc_flexi_cap
+    name: "HDFC Flexi Cap Fund — SID (official PDF)"
+    url: https://www.hdfcfund.com/mutual-funds/fund-documents/sid
+  - id: hdfc_flexi_cap_kim
+    page_type: pdf
+    source_type: pdf
+    doc_kind: kim
+    pdf_file: corpus/pdfs/hdfc_flexi_cap_kim.pdf
+    source_date: 2026-11-25
+    scheme: "HDFC Flexi Cap Fund"
+    scheme_id: hdfc_flexi_cap
+    name: "HDFC Flexi Cap Fund — KIM (official PDF)"
+    url: https://www.hdfcfund.com/mutual-funds/fund-documents/kim
+  - id: hdfc_flexi_cap_ssd
+    page_type: pdf
+    source_type: pdf
+    doc_kind: ssd
+    pdf_file: corpus/pdfs/hdfc_flexi_cap_ssd.pdf
+    source_date: 2026-11-25
+    scheme: "HDFC Flexi Cap Fund"
+    scheme_id: hdfc_flexi_cap
+    name: "HDFC Flexi Cap Fund — Scheme Summary Document (official PDF)"
+    url: https://www.hdfcfund.com/mutual-funds/fund-documents/scheme-summary
+  - id: hdfc_elss_sid
+    page_type: pdf
+    source_type: pdf
+    doc_kind: sid
+    pdf_file: corpus/pdfs/hdfc_elss_sid.pdf
+    source_date: 2026-11-25
+    scheme: "HDFC ELSS Tax Saver Fund"
+    scheme_id: hdfc_elss
+    name: "HDFC ELSS Tax Saver Fund — SID (official PDF)"
+    url: https://www.hdfcfund.com/mutual-funds/fund-documents/sid
+  - id: hdfc_elss_kim
+    page_type: pdf
+    source_type: pdf
+    doc_kind: kim
+    pdf_file: corpus/pdfs/hdfc_elss_kim.pdf
+    source_date: 2026-11-25
+    scheme: "HDFC ELSS Tax Saver Fund"
+    scheme_id: hdfc_elss
+    name: "HDFC ELSS Tax Saver Fund — KIM (official PDF)"
+    url: https://www.hdfcfund.com/mutual-funds/fund-documents/kim
+  - id: hdfc_elss_ssd
+    page_type: pdf
+    source_type: pdf
+    doc_kind: ssd
+    pdf_file: corpus/pdfs/hdfc_elss_ssd.pdf
+    source_date: 2026-11-25
+    scheme: "HDFC ELSS Tax Saver Fund"
+    scheme_id: hdfc_elss
+    name: "HDFC ELSS Tax Saver Fund — Scheme Summary Document (official PDF)"
+    url: https://www.hdfcfund.com/mutual-funds/fund-documents/scheme-summary
+  - id: hdfc_small_cap_kim
+    page_type: pdf
+    source_type: pdf
+    doc_kind: kim
+    pdf_file: corpus/pdfs/hdfc_small_cap_kim.pdf
+    source_date: 2026-11-25
+    scheme: "HDFC Small Cap Fund"
+    scheme_id: hdfc_small_cap
+    name: "HDFC Small Cap Fund — KIM (official PDF)"
+    url: https://www.hdfcfund.com/mutual-funds/fund-documents/kim
+  - id: hdfc_small_cap_sid
+    page_type: pdf
+    source_type: pdf
+    doc_kind: sid
+    pdf_file: corpus/pdfs/hdfc_small_cap_sid.pdf
+    source_date: 2026-11-25
+    scheme: "HDFC Small Cap Fund"
+    scheme_id: hdfc_small_cap
+    name: "HDFC Small Cap Fund — SID (official PDF)"
+    url: https://www.hdfcfund.com/mutual-funds/fund-documents/sid
+  - id: hdfc_large_cap_fund_facts_dec26
+    page_type: pdf
+    source_type: pdf
+    doc_kind: fund_facts
+    pdf_file: corpus/pdfs/hdfc_large_cap_fund_facts_dec26.pdf
+    source_date: 2026-11-30
+    scheme: "HDFC Large Cap Fund"
+    scheme_id: hdfc_large_cap
+    name: "HDFC Large Cap Fund — Fund Facts (official PDF)"
+    url: https://www.hdfcfund.com/explore/mutual-funds/hdfc-large-cap-fund/direct
+  - id: hdfc_large_cap_fund_facts_jul26
+    page_type: pdf
+    source_type: pdf
+    doc_kind: fund_facts
+    pdf_file: corpus/pdfs/hdfc_large_cap_fund_facts_jul26.pdf
+    source_date: 2026-07-31
+    scheme: "HDFC Large Cap Fund"
+    scheme_id: hdfc_large_cap
+    name: "HDFC Large Cap Fund — Fund Facts July 2026 (official PDF)"
+    url: https://www.hdfcfund.com/explore/mutual-funds/hdfc-large-cap-fund/direct
+  - id: hdfc_flexi_cap_fund_facts_dec26
+    page_type: pdf
+    source_type: pdf
+    doc_kind: fund_facts
+    pdf_file: corpus/pdfs/hdfc_flexi_cap_fund_facts_dec26.pdf
+    source_date: 2026-11-30
+    scheme: "HDFC Flexi Cap Fund"
+    scheme_id: hdfc_flexi_cap
+    name: "HDFC Flexi Cap Fund — Fund Facts (official PDF)"
+    url: https://www.hdfcfund.com/explore/mutual-funds/hdfc-flexi-cap-fund/direct
+  - id: hdfc_large_cap_leaflet_jan26
+    page_type: pdf
+    source_type: pdf
+    doc_kind: leaflet
+    pdf_file: corpus/pdfs/hdfc_large_cap_leaflet_jan26.pdf
+    source_date: 2026-01-31
+    scheme: "HDFC Large Cap Fund"
+    scheme_id: hdfc_large_cap
+    name: "HDFC Large Cap Fund — Leaflet January 2026 (official PDF)"
+    url: https://www.hdfcfund.com/mutual-funds/fund-literature/leaflets
+  - id: hdfc_large_cap_leaflet_oct26
+    page_type: pdf
+    source_type: pdf
+    doc_kind: leaflet
+    pdf_file: corpus/pdfs/hdfc_large_cap_leaflet_oct26.pdf
+    source_date: 2026-10-31
+    scheme: "HDFC Large Cap Fund"
+    scheme_id: hdfc_large_cap
+    name: "HDFC Large Cap Fund — Leaflet October 2026 (official PDF)"
+    url: https://www.hdfcfund.com/mutual-funds/fund-literature/leaflets
+  - id: hdfc_flexi_cap_leaflet_dec26
+    page_type: pdf
+    source_type: pdf
+    doc_kind: leaflet
+    pdf_file: corpus/pdfs/hdfc_flexi_cap_leaflet_dec26.pdf
+    source_date: 2026-12-01
+    scheme: "HDFC Flexi Cap Fund"
+    scheme_id: hdfc_flexi_cap
+    name: "HDFC Flexi Cap Fund — Leaflet December 2026 (official PDF)"
+    url: https://www.hdfcfund.com/mutual-funds/fund-literature/leaflets
+  - id: hdfc_mf_factsheet_nov26
+    page_type: pdf
+    source_type: pdf
+    doc_kind: factsheet
+    pdf_file: corpus/pdfs/hdfc_mf_factsheet_nov26.pdf
+    source_date: 2026-11-30
+    name: "HDFC Mutual Fund — Factsheet November 2026 (official PDF)"
+    url: https://www.hdfcfund.com/mutual-funds/factsheets
+  - id: hdfc_index_factsheet_nov26
+    page_type: pdf
+    source_type: pdf
+    doc_kind: index_factsheet
+    pdf_file: corpus/pdfs/hdfc_index_factsheet_nov26.pdf
+    source_date: 2026-11-30
+    name: "HDFC Mutual Fund — Index Solutions Factsheet November 2026 (official PDF)"
+    url: https://www.hdfcfund.com/mutual-funds/factsheets
 
 # ---------------------------------------------------------------------------
 # Educational links allowed in refusal messages (never as fact citations).

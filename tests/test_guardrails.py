@@ -110,6 +110,33 @@ def test_verifier_direct_policy_violations() -> None:
     ok, _, reason = verify("You should consider buying it.", ev, settings)
     assert not ok
     assert reason.startswith("policy:")
+    ok, _, reason = verify("The fund gave 18% returns last year.", ev, settings)
+    assert not ok and "performance_claim" in reason
+
+
+@pytest.mark.parametrize(
+    "question",
+    (
+        "What are the portfolio holdings of HDFC Small Cap Fund?",
+        "Which stocks does HDFC Small Cap Fund hold?",
+        "Compare returns of HDFC Small Cap and HDFC Flexi Cap",
+        "Show the NAV history of HDFC Small Cap Fund",
+    ),
+)
+def test_pdf_performance_and_portfolio_questions_are_refused(question: str) -> None:
+    assert check(question).refused
+
+
+def test_small_cap_fact_answer_uses_official_hdfc_hub() -> None:
+    body, frames = _frames("What is the expense ratio of HDFC Small Cap Fund?")
+    meta = next(d for e, d in frames if e == "meta")
+    source = next(d for e, d in frames if e == "source")
+    assert meta["kind"] == "fact"
+    assert meta["scheme_id"] == "hdfc_small_cap"
+    assert "0.76" in body
+    assert source["url"] == "https://www.hdfcfund.com/mutual-funds/factsheets"
+    assert source["snapshot_date"] == "2026-11-30"
+    assert len(URL_RE.findall(source["url"])) == 1
 
 
 def test_rate_limiter_and_char_cap() -> None:

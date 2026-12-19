@@ -202,13 +202,15 @@ def check_api_case(
 
     if kind == "fact":
         expected = settings.doc(case["expect_doc"])
+        expected_url = case.get("expect_url") or expected.url
         if meta.get("kind") != "fact":
             violations.append(f"kind={meta.get('kind')}")
         if case["expect_value_contains"] not in body:
             violations.append(f"missing {case['expect_value_contains']!r}")
-        if source.get("url") != expected.url:
+        if source.get("url") != expected_url:
             violations.append(f"source={source.get('url')}")
-        if source.get("snapshot_date") != settings.snapshot.isoformat():
+        expected_date = case.get("expect_snapshot") or settings.snapshot.isoformat()
+        if source.get("snapshot_date") != expected_date:
             violations.append("freshness")
         if len(urls) != 1:
             violations.append(f"urls={len(urls)}")

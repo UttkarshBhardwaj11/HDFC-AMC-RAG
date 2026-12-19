@@ -1,6 +1,6 @@
 # Mutual Fund FAQ
 
-Facts-only assistant for **HDFC AMC and its four Direct Growth schemes**, served from **six allowlisted Groww pages**. It answers AMC-level questions (CEO, trustees, AUM, address), per-scheme questions (expense ratio, exit load, manager, launch date, objective), and "all funds" comparisons. Every factual answer is ≤3 sentences with exactly one source link and a freshness line. No advice, no performance claims, no PII.
+Facts-only assistant for **HDFC AMC and its five Direct Growth schemes**, served from **six allowlisted Groww pages and 20 official HDFC PDF documents** (SID, KIM, Scheme Summary Document, Fund Facts, leaflets and factsheets). It answers AMC-level questions (CEO, trustees, AUM, address), per-scheme questions (expense ratio, exit load, manager, launch date, objective), and "all funds" summaries. Every factual answer is ≤3 sentences with exactly one source link and a freshness line. No advice, no performance or portfolio claims, no PII.
 
 ## Quickstart (5 lines)
 
@@ -64,13 +64,16 @@ Each RAG stage is separately runnable via `python -m ingest.pipeline --stage {lo
 
 `POST /api/chat` → SSE frames `token* → meta → source → done`; `GET /api/health`, `/api/examples`, `/api/corpus`.
 `meta.kind` is `fact`, `aggregate`, `prose`, `clarify`, or `insufficient`. Aggregate
-answers cover all four schemes but cite the AMC overview page so the one-link rule holds.
+answers cover all five schemes but cite the AMC overview page so the one-link rule holds.
+PDF-sourced facts cite the matching official HDFC document hub page (SID/KIM/SSD/factsheet),
+or the scheme's official Fund Facts page for Fund Facts and expense/AUM values.
 Terse follow-ups ("all", "what about the expense ratio?") reuse the previous user turn.
 Refusals emit `meta.kind = "refusal"` before any retrieval and carry one educational link.
 
 ## Known limits
 
-- Corpus is a 6-page snapshot; no crawling, no live market data, no cross-AMC answers.
+- Corpus is a fixed snapshot (6 HTML pages + 20 official HDFC PDFs); no crawling, no live market data, no cross-AMC answers.
+- Performance, returns, NAV, holdings and portfolio-composition content is stripped from ingested PDFs and refused in chat.
 - Prose answers need a Groq key; without one, an extractive fallback is used.
 - The rate limiter is in-process and per-Python-process (not distributed).
 - Fact wording is templated by design — variety is sacrificed for zero hallucination.

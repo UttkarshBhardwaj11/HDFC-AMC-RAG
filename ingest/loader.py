@@ -14,6 +14,7 @@ from pathlib import Path
 
 from ingest.config import (
     RAW_DIR,
+    ROOT,
     DocSpec,
     OutOfAllowlistError,
     Settings,
@@ -53,9 +54,32 @@ def _read_cached(spec: DocSpec) -> RawPage:
     )
 
 
+def _read_local_pdf(spec: DocSpec) -> RawPage:
+    """Read the committed official PDF snapshot (never touches the network)."""
+    assert spec.pdf_file
+    pdf_path = ROOT / spec.pdf_file
+    if not pdf_path.exists():
+        raise FileNotFoundError(f"no local PDF for {spec.id}: {pdf_path}")
+    content = pdf_path.read_bytes()
+    digest = hashlib.sha256(content).hexdigest()
+    return RawPage(
+        doc_id=spec.id,
+        url=spec.url,
+        html="",
+        fetched_at=datetime.now(timezone.utc),
+        sha256=digest,
+        status=200,
+        path=str(pdf_path),
+        pdf_bytes=content,
+    )
+
+
 def fetch(spec: DocSpec, settings: Settings, *, offline: bool = False) -> RawPage:
     """Return a RawPage for ``spec``, from cache when offline."""
     assert_allowed(spec.url, settings)
+
+    if spec.is_pdf:
+        return _read_local_pdf(spec)
 
     if offline:
         return _read_cached(spec)
@@ -122,9 +146,16 @@ def _print_verify_table(settings: Settings) -> None:
                 "expense_ratio",
                 "exit_load",
                 "min_sip",
+                "min_lumpsum",
                 "lock_in",
                 "riskometer",
                 "benchmark",
+                "fund_manager",
+                "investment_objective",
+                "launch_date",
+                "registrar_agent",
+                "category",
+                "aum",
             }:
                 continue
             rows.append((spec.id, fact.field, fact.raw_text, fact.url.split("/")[-1]))
@@ -159,7 +190,8 @@ def main(argv: list[str] | None = None) -> int:
 
     for spec in settings.docs:
         page = fetch(spec, settings, offline=args.offline)
-        print(f"{spec.id}: {page.status} {len(page.html)} chars sha256={page.sha256[:12]}")
+        detail = f"{len(page.html)} chars" if not spec.is_pdf else f"{len(page.pdf_bytes or b'')} bytes"
+        print(f"{spec.id}: {page.status} {detail} sha256={page.sha256[:12]}")
     return 0
 
 

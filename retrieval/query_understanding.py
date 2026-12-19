@@ -293,7 +293,7 @@ OTHER_AMCS: tuple[str, ...] = (
 )
 
 OTHER_SCHEMES: tuple[str, ...] = (
-    "balanced advantage", "small cap", "smallcap", "contra", "dividend yield",
+    "balanced advantage", "contra", "dividend yield",
     "infrastructure", "banking", "psu", "nifty 50", "nifty50", "sensex",
     "gold", "silver", "liquid", "overnight", "arbitrage", "corporate bond",
     "credit risk", "low duration", "short duration", "medium duration",

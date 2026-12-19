@@ -46,8 +46,13 @@ performance:
     - "\\bcompare\\b|\\bcomparison\\b|\\bvs\\b"
     - "\\bnav history\\b|\\bnav\\b"
     - "\\bbest performing\\b|\\btop performing\\b"
+    - "\\bportfolio (holdings?|composition|allocation|details?)\\b"
+    - "\\bsector allocation\\b|\\btop holdings\\b"
+    - "\\bholdings? (of|in|for)\\b"
+    - "\\b(which|what) (stocks|companies|securities|sectors)\\b.*\\b(fund|scheme|portfolio|hold|invest)"
   exemptions:
     - "statement"
+    - "portfolio turnover"
   reply: >
     I can't provide returns, performance forecasts or comparisons. I can share factual scheme details.
 

@@ -126,7 +126,7 @@ def test_repeatability_five_times() -> None:
 def test_health_examples_and_corpus() -> None:
     assert client.get("/api/health").json()["status"] == "ok"
     assert len(client.get("/api/examples").json()["examples"]) == 3
-    assert len(client.get("/api/corpus").json()["documents"]) == 6
+    assert len(client.get("/api/corpus").json()["documents"]) == 26
 
 
 def test_followup_all_aggregates_across_schemes() -> None:

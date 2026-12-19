@@ -16,6 +16,7 @@ class RawPage:
     sha256: str
     status: int
     path: str
+    pdf_bytes: bytes | None = None
 
 
 @dataclass(frozen=True, slots=True)
