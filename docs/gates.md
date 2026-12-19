@@ -22,6 +22,8 @@ the exact command used.
 
 | Feature | Official HDFC PDFs + Small Cap Fund coverage | 2026-12-19 | PASS | Added 20 official HDFC PDFs (SID/KIM/SSD/Fund Facts/leaflets/factsheets), fifth scheme HDFC Small Cap Fund, per-PDF hub citations and PDF performance/portfolio stripping. `pytest -q` → 149 passed; retrieval 56/56; guardrails 40/40; full eval 56/56 with 100% citation/refusal/sentence compliance; final gate 18/18 × 2; index 2639 chunks dim 384, 104 facts, snapshot dates per source |
 
+| Deploy | Render redeploy (PDF corpus + Small Cap) | 2026-12-19 | PASS | Commit `3182b4e`; API deploy `dep-dcj4paec6qcc73aaj8eg` and web deploy `dep-dcj4pamgekts738oscs0` → `live`. Live `/api/health` → 200, **26 documents / 2639 chunks**, `warning: null`. Live Small Cap answers: TER 0.76% (factsheets, 2026-11-30), exit load 1% within 1 year (SSD, 2026-11-30), AUM ₹40,825.89 Cr (factsheets, 2026-11-30). Web bundle contains "Small Cap" and the Render API URL. |
+
 ## Resolved questions
 
 1. **Statement download (AC-7) — resolved 2026-11-29.** The user chose to add
